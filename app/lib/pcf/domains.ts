@@ -1,0 +1,17 @@
+export const PCF_DOMAINS = [
+  { id: 'access-control',         label: 'Access Control',          icon: 'ti-lock' },
+  { id: 'change-management',      label: 'Change Management',       icon: 'ti-git-branch' },
+  { id: 'risk-management',        label: 'Risk Management',         icon: 'ti-alert-triangle' },
+  { id: 'incident-response',      label: 'Incident Response',       icon: 'ti-ambulance' },
+  { id: 'business-continuity',    label: 'Business Continuity',     icon: 'ti-refresh' },
+  { id: 'vendor-management',      label: 'Vendor Management',       icon: 'ti-building-store' },
+  { id: 'data-protection',        label: 'Data Protection',         icon: 'ti-shield-lock' },
+  { id: 'network-security',       label: 'Network Security',        icon: 'ti-network' },
+  { id: 'physical-security',      label: 'Physical Security',       icon: 'ti-building' },
+  { id: 'personnel-security',     label: 'Personnel Security',      icon: 'ti-users' },
+  { id: 'cryptography',           label: 'Cryptography',            icon: 'ti-key' },
+  { id: 'monitoring-logging',     label: 'Monitoring & Logging',    icon: 'ti-activity' },
+  { id: 'vulnerability-management',label: 'Vulnerability Mgmt',    icon: 'ti-bug' },
+  { id: 'ai-governance',          label: 'AI Governance',           icon: 'ti-brain' },
+  { id: 'compliance-governance',  label: 'Compliance Governance',   icon: 'ti-certificate' },
+]
