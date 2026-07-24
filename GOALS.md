@@ -19,3 +19,12 @@ Verbatim product direction, unedited, as given directly:
 Supersedes the "3 questionnaires per year" line above — the actual rule is 2 per
 quarter, incremental, not reset.
 
+---
+
+**Further correction (same day, following message):**
+
+> yes, retention of completed questionnaires is the real problem. so I correct my statement:
+> in an year a person can run 8 vendor questionnaires using personal account, and once the questionnaires is responded (response+submissions+attachments) will be retained for 3 years at least.
+> If not used within the quarter, existing quota lapses and new quota is assigned. so start of quarter, he gets 2, not 4. - add a banner msg in vendor section that appears 15 days in advance of of expiry -so that ppl get to use it.
+> If partially used, say 1 used - the response is retained, and the quota resets again - so start of new quarter - he again gets 2, not 3..
+
