@@ -4,7 +4,7 @@ const nextConfig = {
   images: { unoptimized: true },
   typescript: { ignoreBuildErrors: true },
   eslint:     { ignoreDuringBuilds: true },
-  transpilePackages: ['@prvis/pbac', '@prvis/entitlements', '@prvis/db', '@prvis/geo-region'],
+  transpilePackages: ['@prvis/pbac', '@prvis/entitlements', '@prvis/db', '@prvis/geo-region', '@prvis/storage'],
   experimental: {
     serverComponentsExternalPackages: ['mongodb'],
   },
