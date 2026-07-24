@@ -20,6 +20,7 @@ export default function VendorsPage() {
   const [inviteUrl, setInviteUrl] = useState<string|null>(null)
   const [error,     setError]     = useState('')
   const [form, setForm] = useState({ name:'', email:'', contactName:'', domain:'', category:'general' })
+  const [quota, setQuota] = useState<{ showBanner: boolean; remaining: number; daysUntilExpiry: number } | null>(null)
   const router = useRouter()
 
   useEffect(() => {
@@ -27,6 +28,14 @@ export default function VendorsPage() {
       setVendors(d.vendors || [])
       setLoading(false)
     })
+  }, [])
+
+  useEffect(() => {
+    // Personal-account quota expiry banner -- only ever fetched, never assumed;
+    // 'applies: false' for enterprise/org accounts means nothing renders.
+    fetch('/api/questionnaire/quota').then(r => r.json()).then(d => {
+      if (d.applies && d.showBanner) setQuota(d)
+    }).catch(() => {})
   }, [])
 
   const invite = async () => {
@@ -58,6 +67,19 @@ export default function VendorsPage() {
           </button>
         </div>
         <div className="page-content">
+
+          {quota && (
+            <div style={{ background:'rgba(253,230,138,0.08)', border:'1px solid rgba(253,230,138,0.3)',
+              borderRadius:12, padding:'14px 20px', marginBottom:20, display:'flex',
+              alignItems:'center', gap:10, fontSize:13, color:'#FDE68A' }}>
+              <i className="ti ti-alert-triangle" style={{ fontSize:16, flexShrink:0 }} />
+              <span>
+                You have {quota.remaining} free vendor assessment{quota.remaining === 1 ? '' : 's'} left
+                this quarter, expiring in {quota.daysUntilExpiry} day{quota.daysUntilExpiry === 1 ? '' : 's'}.
+                Unused assessments don't carry over to next quarter.
+              </span>
+            </div>
+          )}
 
           {/* Invite form */}
           {showForm && !inviteUrl && (
