@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { getSessionClaims } from '@/lib/session'
 import { getUserCollection } from '@prvis/db'
+import { getOrgRegion } from '@/lib/org-region'
 import { ObjectId } from 'mongodb'
 import crypto from 'crypto'
 
@@ -22,7 +23,7 @@ export async function GET(req: NextRequest) {
   const claims = await getSessionClaims(req)
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
   const orgId = claims.activeOrgId || claims.organization?.id
-  const col   = await getUserCollection(claims.region || 'us', 'vendors')
+  const col   = await getUserCollection(await getOrgRegion(orgId), 'vendors')  // FIXED: was claims.region
   const vendors = await col.find({ orgId }).sort({ createdAt: -1 }).limit(100).toArray()
   return NextResponse.json({ vendors })
 }
@@ -32,7 +33,7 @@ export async function POST(req: NextRequest) {
   const claims = await getSessionClaims(req)
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
   const orgId  = claims.activeOrgId || claims.organization?.id
-  const region = claims.region || 'us'
+  const region = await getOrgRegion(orgId)  // FIXED: was the logged-in user's own region
 
   const { name, email, contactName, domain, category } = await req.json()
   if (!name || !email) return NextResponse.json({ error: 'name and email required' }, { status: 400 })

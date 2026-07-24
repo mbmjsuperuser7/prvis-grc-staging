@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { getSessionClaims } from '@/lib/session'
 import { getUserCollection, getIdentityCollection } from '@prvis/db'
+import { getOrgRegion } from '@/lib/org-region'
 
 type GenerationType =
   | 'risk_assessment'
@@ -298,7 +299,7 @@ export async function POST(req: NextRequest) {
   if (!org) return NextResponse.json({ error: 'Organisation not found' }, { status: 404 })
 
   // Load org GRC context
-  const ctxCol = await getUserCollection(claims.region || 'us', 'org_context')
+  const ctxCol = await getUserCollection(await getOrgRegion(orgId), 'org_context')
   const grcCtx = await ctxCol.findOne({ orgId }) || {}
 
   // Build full context for AI

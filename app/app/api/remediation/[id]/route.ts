@@ -2,12 +2,13 @@ export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { getSessionClaims } from '@/lib/session'
 import { getOrgCollection } from '@prvis/db'
+import { getOrgRegion } from '@/lib/org-region'
 
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
   const claims = await getSessionClaims(req)
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
   const orgId  = claims.orgId
-  const region = claims.region || 'us'
+  const region = await getOrgRegion(orgId)  // FIXED: was the logged-in user's own region
   if (!orgId) return NextResponse.json({ error: 'No org context' }, { status: 400 })
 
   const updates = await req.json()

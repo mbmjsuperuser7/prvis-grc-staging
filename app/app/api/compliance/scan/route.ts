@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { getSessionClaims } from '@/lib/session'
 import { getUserCollection, getIdentityCollection } from '@prvis/db'
+import { getOrgRegion } from '@/lib/org-region'
 
 type ScanFinding = {
   control:  string
@@ -112,8 +113,8 @@ export async function POST(req: NextRequest) {
   const findings = await scanConnector(connectorId, connector.credentials || {})
 
   // Store evidence and update control status for each finding
-  const evidenceCol  = await getUserCollection(claims.region || 'us', 'evidence')
-  const controlsCol  = await getUserCollection(claims.region || 'us', 'org_controls')
+  const evidenceCol  = await getUserCollection(await getOrgRegion(orgId), 'evidence')
+  const controlsCol  = await getUserCollection(await getOrgRegion(orgId), 'org_controls')
   const now          = new Date().toISOString()
 
   for (const finding of findings) {

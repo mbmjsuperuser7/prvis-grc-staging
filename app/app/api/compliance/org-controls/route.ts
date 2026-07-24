@@ -7,6 +7,7 @@ export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { getSessionClaims }          from '@/lib/session'
 import { getOrgCollection, getSystemCollection } from '@prvis/db'
+import { getOrgRegion } from '@/lib/org-region'
 import { PCF_CONTROLS }              from '@/lib/pcf/controls'
 import { PCF_FRAMEWORK_MAP }         from '@/lib/pcf/framework-map'
 
@@ -16,7 +17,7 @@ export async function GET(req: NextRequest) {
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
 
   const orgId      = claims.orgId
-  const region     = claims.region || 'americas'
+  const region     = await getOrgRegion(orgId)  // FIXED: was the logged-in user's own region
   const frameworkId = req.nextUrl.searchParams.get('frameworkId')
   if (!orgId)       return NextResponse.json({ error: 'No org context' }, { status: 400 })
   if (!frameworkId) return NextResponse.json({ error: 'frameworkId required' }, { status: 400 })
@@ -123,7 +124,7 @@ export async function PATCH(req: NextRequest) {
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
 
   const orgId  = claims.orgId
-  const region = claims.region || 'americas'
+  const region = await getOrgRegion(orgId)  // FIXED: was the logged-in user's own region
   if (!orgId) return NextResponse.json({ error: 'No org context' }, { status: 400 })
 
   const { pcfControlId, frameworkId, status, ownerId, ownerEmail, dueDate, notes, inScope, soaJustification } = await req.json()

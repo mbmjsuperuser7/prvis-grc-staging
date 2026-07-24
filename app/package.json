@@ -20,13 +20,13 @@
     "@prvis/db": "git+https://github.com/mbmjsuperuser7/prvis-pkg-db.git",
     "@prvis/entitlements": "git+https://github.com/mbmjsuperuser7/prvis-pkg-entitlements.git",
     "@prvis/pbac": "git+https://github.com/mbmjsuperuser7/prvis-pkg-pbac.git",
+    "@prvis/storage": "git+https://github.com/mbmjsuperuser7/prvis-pkg-storage.git",
     "jose": "^5.2.3",
     "mathjs": "12.4.1",
     "mongodb": "6.6.1",
     "next": "14.2.3",
     "react": "18.3.1",
-    "react-dom": "18.3.1",
-    "@prvis/storage": "git+https://github.com/mbmjsuperuser7/prvis-pkg-storage.git"
+    "react-dom": "18.3.1"
   },
   "devDependencies": {
     "@cloudflare/next-on-pages": "1.13.2",

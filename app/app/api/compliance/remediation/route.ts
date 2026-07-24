@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { getSessionClaims } from '@/lib/session'
 import { getUserCollection } from '@prvis/db'
+import { getOrgRegion } from '@/lib/org-region'
 
 // GET — remediation tasks for org, optionally filtered by framework/status
 export async function GET(req: NextRequest) {
@@ -17,7 +18,7 @@ export async function GET(req: NextRequest) {
   const frameworkId = searchParams.get('frameworkId')
   const status      = searchParams.get('status')
 
-  const col   = await getUserCollection(claims.region || 'us', 'remediation_tasks')
+  const col   = await getUserCollection(await getOrgRegion(orgId), 'remediation_tasks')
   const query: any = { orgId }
   if (frameworkId) query.frameworkId = frameworkId
   if (status)      query.status      = status
@@ -44,7 +45,7 @@ export async function POST(req: NextRequest) {
   if (!orgId || !frameworkId || !controlId || !title)
     return NextResponse.json({ error: 'orgId, frameworkId, controlId, title required' }, { status: 400 })
 
-  const col = await getUserCollection(claims.region || 'us', 'remediation_tasks')
+  const col = await getUserCollection(await getOrgRegion(orgId), 'remediation_tasks')
   const now = new Date().toISOString()
 
   const { insertedId } = await col.insertOne({
@@ -61,7 +62,7 @@ export async function POST(req: NextRequest) {
   })
 
   // Link to org_control
-  const ctrlCol = await getUserCollection(claims.region || 'us', 'org_controls')
+  const ctrlCol = await getUserCollection(await getOrgRegion(orgId), 'org_controls')
   await ctrlCol.updateOne(
     { orgId, frameworkId, controlId },
     {
@@ -84,7 +85,7 @@ export async function PATCH(req: NextRequest) {
   // by guessing/knowing its taskId.
   const { taskId, status, currentStep } = await req.json()
   const orgId = claims.activeOrgId
-  const col = await getUserCollection(claims.region || 'us', 'remediation_tasks')
+  const col = await getUserCollection(await getOrgRegion(orgId), 'remediation_tasks')
   const { ObjectId } = require('mongodb')
 
   await col.updateOne(

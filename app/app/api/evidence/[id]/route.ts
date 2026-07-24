@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { getSessionClaims }       from '@/lib/session'
 import { getOrgCollection }       from '@prvis/db'
+import { getOrgRegion } from '@/lib/org-region'
 import { getPresignedDownloadUrl } from '@prvis/storage'
 
 // GET — confirm upload complete, get download URL
@@ -9,7 +10,8 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
   const claims = await getSessionClaims(req)
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
   const orgId  = claims.orgId
-  const region = claims.region || 'us'
+  // FIXED: was claims.region (logged-in user's own) -- org-scoped data must use the ORG's own region
+  const region = await getOrgRegion(orgId)
   if (!orgId) return NextResponse.json({ error: 'No org context' }, { status: 400 })
 
   const col  = await getOrgCollection(region, 'evidence_registry', orgId)
@@ -35,7 +37,8 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   const claims = await getSessionClaims(req)
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
   const orgId  = claims.orgId
-  const region = claims.region || 'us'
+  // FIXED: was claims.region (logged-in user's own) -- org-scoped data must use the ORG's own region
+  const region = await getOrgRegion(orgId)
   if (!orgId) return NextResponse.json({ error: 'No org context' }, { status: 400 })
 
   const { status, title, description, expiresAt } = await req.json()
@@ -67,7 +70,8 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
   const claims = await getSessionClaims(req)
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
   const orgId  = claims.orgId
-  const region = claims.region || 'us'
+  // FIXED: was claims.region (logged-in user's own) -- org-scoped data must use the ORG's own region
+  const region = await getOrgRegion(orgId)
   if (!orgId) return NextResponse.json({ error: 'No org context' }, { status: 400 })
 
   const col = await getOrgCollection(region, 'evidence_registry', orgId)

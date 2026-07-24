@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { getSessionClaims }  from '@/lib/session'
 import { getOrgCollection }  from '@prvis/db'
+import { getOrgRegion } from '@/lib/org-region'
 import { randomUUID } from 'crypto'
 
 // GET /api/remediation?controlId=pcf:ac:mfa-privileged&status=open
@@ -9,7 +10,7 @@ export async function GET(req: NextRequest) {
   const claims = await getSessionClaims(req)
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
   const orgId     = claims.orgId
-  const region    = claims.region || 'us'
+  const region    = await getOrgRegion(orgId)  // FIXED: was claims.region
   const controlId = req.nextUrl.searchParams.get('controlId')
   const status    = req.nextUrl.searchParams.get('status')
   if (!orgId) return NextResponse.json({ error: 'No org context' }, { status: 400 })
@@ -27,7 +28,7 @@ export async function POST(req: NextRequest) {
   const claims = await getSessionClaims(req)
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
   const orgId  = claims.orgId
-  const region = claims.region || 'us'
+  const region = await getOrgRegion(orgId)  // FIXED: was claims.region
   if (!orgId) return NextResponse.json({ error: 'No org context' }, { status: 400 })
 
   const { pcfControlId, frameworkId, title, description, priority, assigneeId,

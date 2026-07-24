@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { getSessionClaims }  from '@/lib/session'
 import { getOrgCollection }  from '@prvis/db'
+import { getOrgRegion } from '@/lib/org-region'
 import { getPresignedUploadUrl } from '@prvis/storage'
 import { randomUUID } from 'crypto'
 
@@ -10,9 +11,11 @@ export async function GET(req: NextRequest) {
   const claims = await getSessionClaims(req)
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
   const orgId     = claims.orgId
-  const region    = claims.region || 'us'
-  const controlId = req.nextUrl.searchParams.get('controlId')
   if (!orgId) return NextResponse.json({ error: 'No org context' }, { status: 400 })
+  // FIXED: was claims.region (the logged-in user's own region) -- org-scoped data must
+  // be keyed by the ORG's own stable region, not whichever employee happens to log in.
+  const region    = await getOrgRegion(orgId)
+  const controlId = req.nextUrl.searchParams.get('controlId')
 
   const col    = await getOrgCollection(region, 'evidence_registry', orgId)
   const filter = controlId ? { controlIds: controlId } : {}
@@ -25,8 +28,8 @@ export async function POST(req: NextRequest) {
   const claims = await getSessionClaims(req)
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
   const orgId  = claims.orgId
-  const region = claims.region || 'us'
   if (!orgId) return NextResponse.json({ error: 'No org context' }, { status: 400 })
+  const region = await getOrgRegion(orgId)
 
   const { controlId, filename, contentType, title, description, type } = await req.json()
   if (!controlId || !filename) return NextResponse.json({ error: 'controlId and filename required' }, { status: 400 })

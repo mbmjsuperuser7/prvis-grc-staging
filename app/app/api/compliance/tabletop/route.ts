@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { getSessionClaims } from '@/lib/session'
 import { getUserCollection, getIdentityCollection } from '@prvis/db'
+import { getOrgRegion } from '@/lib/org-region'
 
 const SCENARIO_TYPES = [
   { id:'ransomware',          label:'Ransomware attack on production' },
@@ -19,7 +20,7 @@ export async function GET(req: NextRequest) {
   const claims = await getSessionClaims(req)
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
   const orgId  = claims.activeOrgId || claims.organization?.id
-  const col    = await getUserCollection(claims.region || 'us', 'tabletop_exercises')
+  const col    = await getUserCollection(await getOrgRegion(orgId), 'tabletop_exercises')  // FIXED: was claims.region
   const exercises = await col.find({ orgId }).sort({ createdAt:-1 }).limit(20).toArray()
   return NextResponse.json({ exercises, scenarioTypes: SCENARIO_TYPES })
 }
@@ -30,7 +31,7 @@ export async function POST(req: NextRequest) {
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
 
   const orgId  = claims.activeOrgId || claims.organization?.id
-  const region = claims.region || 'us'
+  const region = await getOrgRegion(orgId)  // FIXED: was the logged-in user's own region
   const { scenarioType, frameworkId } = await req.json()
 
   // Load org context

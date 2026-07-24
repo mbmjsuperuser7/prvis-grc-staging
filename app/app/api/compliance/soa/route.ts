@@ -2,11 +2,12 @@ export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { getSessionClaims } from '@/lib/session'
 import { getOrgCollection, getSystemCollection } from '@prvis/db'
+import { getOrgRegion } from '@/lib/org-region'
 
 export async function GET(req: NextRequest) {
   const claims = await getSessionClaims(req)
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
-  const orgId = claims.orgId; const region = claims.region || 'us'
+  const orgId = claims.orgId; const region = await getOrgRegion(orgId)  // FIXED: was the logged-in user's own region
   if (!orgId) return NextResponse.json({ error: 'No org context' }, { status: 400 })
 
   // Get ISO 27001 Annex A requirements
@@ -38,7 +39,7 @@ export async function GET(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   const claims = await getSessionClaims(req)
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
-  const orgId = claims.orgId; const region = claims.region || 'us'
+  const orgId = claims.orgId; const region = await getOrgRegion(orgId)  // FIXED: was the logged-in user's own region
   if (!orgId) return NextResponse.json({ error: 'No org context' }, { status: 400 })
 
   const { requirementId, included, justification, implementationStatus, notes } = await req.json()

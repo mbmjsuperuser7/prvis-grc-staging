@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSessionClaims } from '@/lib/session'
 import { getUserCollection } from '@prvis/db'
+import { getOrgRegion } from '@/lib/org-region'
 import { getSignatureAudit, generateAuditPage } from '@/lib/signing'
 
 export async function GET(req: NextRequest) {
@@ -8,7 +9,7 @@ export async function GET(req: NextRequest) {
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
 
   const orgId  = claims.organization?.id || claims.activeOrgId || claims.orgId
-  const region = claims.region || 'us'
+  const region = await getOrgRegion(orgId)  // FIXED: was the logged-in user's own region
   const id     = req.nextUrl.searchParams.get('id')
   if (!id) return NextResponse.json({ error: 'id required' }, { status: 400 })
 

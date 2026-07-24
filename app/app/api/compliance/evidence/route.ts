@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { getSessionClaims } from '@/lib/session'
 import { getUserCollection } from '@prvis/db'
+import { getOrgRegion } from '@/lib/org-region'
 
 // GET — evidence for a specific control
 export async function GET(req: NextRequest) {
@@ -15,7 +16,7 @@ export async function GET(req: NextRequest) {
   const frameworkId = searchParams.get('frameworkId')
   const controlId   = searchParams.get('controlId')
 
-  const col   = await getUserCollection(claims.region || 'us', 'evidence')
+  const col   = await getUserCollection(await getOrgRegion(orgId), 'evidence')
   const query: any = { orgId }
   if (frameworkId && controlId) {
     query['controlIds'] = { $elemMatch: { frameworkId, controlId } }
@@ -43,7 +44,7 @@ export async function POST(req: NextRequest) {
   if (!orgId || !controlIds?.length || !type || !title)
     return NextResponse.json({ error: 'orgId, controlIds, type, title required' }, { status: 400 })
 
-  const col = await getUserCollection(claims.region || 'us', 'evidence')
+  const col = await getUserCollection(await getOrgRegion(orgId), 'evidence')
   const now = new Date().toISOString()
 
   // Supersede previous versions for same control(s)
@@ -69,7 +70,7 @@ export async function POST(req: NextRequest) {
   })
 
   // Update org_controls to link evidence and set status
-  const orgControlsCol = await getUserCollection(claims.region || 'us', 'org_controls')
+  const orgControlsCol = await getUserCollection(await getOrgRegion(orgId), 'org_controls')
   for (const { frameworkId, controlId } of controlIds) {
     await orgControlsCol.updateOne(
       { orgId, frameworkId, controlId },

@@ -2,12 +2,13 @@ export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { getSessionClaims } from '@/lib/session'
 import { getUserCollection } from '@prvis/db'
+import { getOrgRegion } from '@/lib/org-region'
 
 export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
   const claims = await getSessionClaims(req)
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
-  const region = claims.region || 'us'
   const orgId  = claims.activeOrgId || claims.organization?.id
+  const region = await getOrgRegion(orgId)  // FIXED: was the logged-in user's own region
   const col    = await getUserCollection(region, 'questionnaires')
   const q      = await col.findOne({ _id: params.id, orgId })
   if (!q) return NextResponse.json({ error: 'Not found' }, { status: 404 })
