@@ -9,3 +9,13 @@ Verbatim product direction, unedited, as given directly:
 > where does it show in the website -  once user reaches dashboard.prvis.com - it is currently plugged there, but I want to keep only dashboard there, with a collapsable Application  (or Apps) menu on the left that will have links of : grc, core, aria, and all other apps. The way it is shown is  - it is invisble for those not-entitled (not greyed out as it is as of today), and visible to those that are entitled.
 >
 > GRC will have more features, but they're to be built when this seperation is clear.
+
+---
+
+**Correction (same day, following message):**
+
+> update the goals - 2 questionnaire/quarter - incremental not reset, than 3 per year as I stated today.
+
+Supersedes the "3 questionnaires per year" line above — the actual rule is 2 per
+quarter, incremental, not reset.
+
