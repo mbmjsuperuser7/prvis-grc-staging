@@ -1,46 +1,37 @@
 'use client'
 import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
 import Nav from '@/components/Nav'
 
 export default function PersonnelPage() {
-  const [session,    setSession]    = useState<any>(null)
   const [personnel,  setPersonnel]  = useState<any[]>([])
   const [policies,   setPolicies]   = useState<any[]>([])
   const [loading,    setLoading]    = useState(true)
   const [inviteEmail,setInviteEmail]= useState('')
   const [sending,    setSending]    = useState(false)
-  const router = useRouter()
 
   useEffect(() => {
-    fetch('https://login.prvis.com/api/auth/session', { credentials:'include' })
-      .then(r=>r.json())
-      .then(d => {
-        if (!d?.user) { router.push('https://login.prvis.com/login'); return }
-        setSession(d); setLoading(false)
-        const orgId = d.user.orgs?.[0]?.orgId
-        if (orgId) {
-          fetch(`https://login.prvis.com/api/team/members`, { credentials:'include' })
-            .then(r=>r.json()).then(d=>setPersonnel(d.members||[])).catch(()=>{})
-          fetch(`/api/compliance/policies?orgId=${orgId}`)
-            .then(r=>r.json()).then(d=>setPolicies(d.policies||[])).catch(()=>{})
-        }
-      })
+    fetch(`https://login.prvis.com/api/team/members`, { credentials:'include' })
+      .then(r=>r.json()).then(d=>setPersonnel(d.members||[])).catch(()=>{})
+    // NOTE: /api/compliance/policies does not exist anywhere in this codebase --
+    // this call 404s today, a pre-existing gap found while removing the redundant
+    // auth check here, not introduced by that removal. Flagged, not silently fixed.
+    fetch(`/api/compliance/policies`)
+      .then(r=>r.json()).then(d=>setPolicies(d.policies||[])).catch(()=>{})
+      .finally(() => setLoading(false))
   }, [])
 
   const sendPolicyReview = async (policyId: string) => {
     setSending(true)
+    // NOTE: /api/compliance/policies/distribute also does not exist -- same pre-existing gap.
     await fetch('/api/compliance/policies/distribute', {
       method:'POST', headers:{'Content-Type':'application/json'}, credentials:'include',
-      body: JSON.stringify({ policyId, orgId: session?.user?.orgs?.[0]?.orgId })
+      body: JSON.stringify({ policyId })
     })
     setSending(false)
     alert('Policy acknowledgement requests sent to all team members.')
   }
 
   if (loading) return <div style={{ minHeight:'100vh', background:'var(--bg)', display:'flex', alignItems:'center', justifyContent:'center' }}><span className="spinner"/></div>
-
-  const orgId = session?.user?.orgs?.[0]?.orgId
 
   return (
     <div className="layout">

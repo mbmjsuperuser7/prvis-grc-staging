@@ -9,7 +9,11 @@ export async function GET(req: NextRequest) {
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
 
   const { searchParams } = req.nextUrl
-  const orgId       = searchParams.get('orgId') || claims.activeOrgId
+  // SECURITY FIX: was `searchParams.get('orgId') || claims.activeOrgId` -- this let an
+  // authenticated user override their own org context via a query param and read another
+  // org's remediation tasks. The session-derived value was already there as a fallback;
+  // removed the client-supplied override entirely rather than just changing precedence.
+  const orgId       = claims.activeOrgId
   const frameworkId = searchParams.get('frameworkId')
   const status      = searchParams.get('status')
 
@@ -31,7 +35,11 @@ export async function POST(req: NextRequest) {
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
 
   const body = await req.json()
-  const { orgId, frameworkId, controlId, title, description, priority, steps, dueDate } = body
+  // SECURITY FIX: orgId must come from the verified session, never the client-supplied
+  // body -- previously this let any authenticated user create remediation tasks
+  // attributed to an arbitrary org.
+  const { frameworkId, controlId, title, description, priority, steps, dueDate } = body
+  const orgId = claims.activeOrgId
 
   if (!orgId || !frameworkId || !controlId || !title)
     return NextResponse.json({ error: 'orgId, frameworkId, controlId, title required' }, { status: 400 })
@@ -71,7 +79,11 @@ export async function PATCH(req: NextRequest) {
   const claims = await getSessionClaims(req)
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
 
-  const { taskId, status, currentStep, orgId } = await req.json()
+  // SECURITY FIX: orgId must come from the verified session, never the client-supplied
+  // body -- previously let any authenticated user update another org's remediation task
+  // by guessing/knowing its taskId.
+  const { taskId, status, currentStep } = await req.json()
+  const orgId = claims.activeOrgId
   const col = await getUserCollection(claims.region || 'us', 'remediation_tasks')
   const { ObjectId } = require('mongodb')
 

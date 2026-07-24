@@ -9,5 +9,7 @@ export const config = {
     '/documents/:path*',
     '/templates/:path*',
     '/settings/:path*',
+    '/compliance/:path*',
+    '/onboarding/:path*',
   ],
 }

@@ -283,7 +283,11 @@ export async function POST(req: NextRequest) {
   const claims = await getSessionClaims(req)
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
 
-  const { orgId, frameworkId, generationType, additionalContext } = await req.json()
+  // SECURITY FIX: orgId must come from the verified session, never the client-supplied
+  // body -- previously any authenticated user could pass an arbitrary orgId and generate
+  // documents using another org's GRC context/data.
+  const { frameworkId, generationType, additionalContext } = await req.json()
+  const orgId = claims.orgId
 
   if (!orgId || !generationType)
     return NextResponse.json({ error: 'orgId and generationType required' }, { status: 400 })

@@ -1,32 +1,9 @@
 'use client'
-import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
 import Nav from '@/components/Nav'
 import Link from 'next/link'
 import { TEMPLATES, getTemplatesByCategory } from '@/lib/templates'
 
 export default function TemplatesPage() {
-  const [session, setSession] = useState<any>(null)
-  const [status, setStatus] = useState('loading')
-  useEffect(() => {
-    fetch('https://login.prvis.com/api/auth/session', { credentials: 'include' })
-      .then(r => r.json())
-      .then(d => { setSession(d); setStatus(d?.user ? 'authenticated' : 'unauthenticated') })
-      .catch(() => setStatus('unauthenticated'))
-  }, [])
-  const router = useRouter()
-
-  useEffect(() => {
-    if (status === 'unauthenticated') router.push(process.env.NEXT_PUBLIC_LOGIN_URL || 'https://login.prvis.com/login')
-  }, [status, router])
-
-  if (!session) return (
-    <div style={{ minHeight:'100vh', background:'var(--bg)', display:'flex',
-      alignItems:'center', justifyContent:'center' }}>
-      <span className="spinner" />
-    </div>
-  )
-
   const byCategory = getTemplatesByCategory()
 
   return (

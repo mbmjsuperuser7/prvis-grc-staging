@@ -8,7 +8,9 @@ export async function GET(req: NextRequest) {
   const claims = await getSessionClaims(req)
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
 
-  const orgId = req.nextUrl.searchParams.get('orgId') || claims.activeOrgId
+  // SECURITY FIX: was `searchParams.get('orgId') || claims.activeOrgId` -- let any
+  // authenticated user read another org's GRC context.
+  const orgId = claims.activeOrgId
   const col   = await getUserCollection(claims.region || 'us', 'org_context')
   const ctx   = await col.findOne({ orgId }) || { orgId, complete: false }
   return NextResponse.json({ context: ctx })
@@ -20,7 +22,9 @@ export async function PUT(req: NextRequest) {
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
 
   const body  = await req.json()
-  const orgId = body.orgId || claims.activeOrgId
+  // SECURITY FIX: was `body.orgId || claims.activeOrgId` -- let any authenticated user
+  // overwrite another org's GRC context (industry, tech stack, compliance targets, etc.)
+  const orgId = claims.activeOrgId
   const col   = await getUserCollection(claims.region || 'us', 'org_context')
 
   const ALLOWED_FIELDS = [

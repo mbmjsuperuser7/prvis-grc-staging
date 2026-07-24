@@ -25,7 +25,7 @@ export default function DocumentViewPage() {
   const [shareMsg, setShareMsg] = useState('')
 
   useEffect(() => {
-    if (status === 'unauthenticated') router.push(process.env.NEXT_PUBLIC_LOGIN_URL || 'https://login.prvis.com/login')
+    if (status === 'unauthenticated') router.push(`${process.env.NEXT_PUBLIC_LOGIN_URL || 'https://login.prvis.com/login'}?callbackUrl=${encodeURIComponent(window.location.href)}`)
   }, [status, router])
 
   useEffect(() => {

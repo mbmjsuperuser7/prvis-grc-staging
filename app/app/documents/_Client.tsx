@@ -1,41 +1,18 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
 import Nav from '@/components/Nav'
 import Link from 'next/link'
 
 export default function DocumentsPage() {
-  const [session, setSession] = useState<any>(null)
-  const [status, setStatus] = useState('loading')
-  useEffect(() => {
-    fetch('https://login.prvis.com/api/auth/session', { credentials: 'include' })
-      .then(r => r.json())
-      .then(d => { setSession(d); setStatus(d?.user ? 'authenticated' : 'unauthenticated') })
-      .catch(() => setStatus('unauthenticated'))
-  }, [])
-  const router = useRouter()
   const [docs, setDocs] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    if (status === 'unauthenticated') router.push(process.env.NEXT_PUBLIC_LOGIN_URL || 'https://login.prvis.com/login')
-  }, [status, router])
-
-  useEffect(() => {
-    if (session) {
-      fetch('/api/documents').then(r => r.json()).then(d => {
-        setDocs(d.documents || [])
-        setLoading(false)
-      }).catch(() => setLoading(false))
-    }
-  }, [session])
-
-  if (!session) return (
-    <div style={{ minHeight:'100vh', background:'var(--bg)', display:'flex',
-      alignItems:'center', justifyContent:'center' }}>
-      <span className="spinner" />
-    </div>
-  )
+    fetch('/api/documents').then(r => r.json()).then(d => {
+      setDocs(d.documents || [])
+      setLoading(false)
+    }).catch(() => setLoading(false))
+  }, [])
 
   return (
     <div className="layout">

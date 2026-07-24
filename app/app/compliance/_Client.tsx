@@ -1,6 +1,5 @@
 'use client'
 import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
 import Nav from '@/components/Nav'
 import Link from 'next/link'
 
@@ -21,23 +20,14 @@ const STATUS_COLORS: Record<string, string> = {
 }
 
 export default function ComplianceDashboard() {
-  const [session,    setSession]    = useState<any>(null)
   const [frameworks, setFrameworks] = useState<any[]>([])
-  const [activeOrg,  setActiveOrg]  = useState<string>('')
   const [loading,    setLoading]    = useState(true)
-  const router = useRouter()
 
   useEffect(() => {
-    fetch('https://login.prvis.com/api/auth/session', { credentials:'include' })
-      .then(r => r.json())
-      .then(d => {
-        if (!d?.user) { router.push('https://login.prvis.com/login'); return }
-        setSession(d)
-        const orgId = d.user.orgs?.[0]?.orgId || ''
-        setActiveOrg(orgId)
-        setLoading(false)
-        fetch('/api/compliance/frameworks').then(r=>r.json()).then(d=>setFrameworks(d.frameworks||[]))
-      })
+    fetch('/api/compliance/frameworks').then(r => r.json()).then(d => {
+      setFrameworks(d.frameworks || [])
+      setLoading(false)
+    }).catch(() => setLoading(false))
   }, [])
 
   if (loading) return <div style={{ minHeight:'100vh', background:'var(--bg)', display:'flex', alignItems:'center', justifyContent:'center' }}><span className="spinner" /></div>

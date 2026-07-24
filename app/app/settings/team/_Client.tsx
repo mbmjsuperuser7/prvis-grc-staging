@@ -1,20 +1,10 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
 import Nav from '@/components/Nav'
 
 type Tab = 'members' | 'invite' | 'policies'
 
-export default function TeamPage() {
-  const [session, setSession] = useState<any>(null)
-  const [status, setStatus] = useState('loading')
-  useEffect(() => {
-    fetch('https://login.prvis.com/api/auth/session', { credentials: 'include' })
-      .then(r => r.json())
-      .then(d => { setSession(d); setStatus(d?.user ? 'authenticated' : 'unauthenticated') })
-      .catch(() => setStatus('unauthenticated'))
-  }, [])
-  const router = useRouter()
+export default function TeamPage({ claims }: { claims: any }) {
   const [tab, setTab]           = useState<Tab>('members')
   const [members, setMembers]   = useState<any[]>([])
   const [policies, setPolicies] = useState<any[]>([])
@@ -40,28 +30,22 @@ export default function TeamPage() {
   const [grantMsg, setGrantMsg]             = useState('')
 
   useEffect(() => {
-    if (status === 'unauthenticated') router.push(process.env.NEXT_PUBLIC_LOGIN_URL || 'https://login.prvis.com/login')
-  }, [status, router])
-
-  useEffect(() => {
-    if (!session) return
-    const { orgId, activeOrgId } = session.user as any
-  const effectiveOrgId = activeOrgId || orgId
+    const { orgId } = claims
     Promise.all([
       fetch(`/api/admin/policies?orgId=${orgId}`).then(r => r.json()),
     ]).then(([p]) => {
       setPolicies(p.policies || [])
       setLoading(false)
     }).catch(() => setLoading(false))
-  }, [session])
+  }, [claims])
 
-  if (!session || loading) return (
+  if (loading) return (
     <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <span className="spinner" />
     </div>
   )
 
-  const { orgId, activeOrgId } = session.user as any
+  const { orgId, activeOrgId } = claims
   const effectiveOrgId = activeOrgId || orgId
 
   const sendInvite = async () => {

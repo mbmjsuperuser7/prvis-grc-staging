@@ -2,7 +2,6 @@
 import { parseRiskMethodologyCSV } from '@/lib/risk/import'
 'use client'
 import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
 import Nav from '@/components/Nav'
 
 const DEFAULT_THRESHOLDS = [
@@ -13,15 +12,6 @@ const DEFAULT_THRESHOLDS = [
 ]
 
 export default function RiskMethodologyPage() {
-  const [session, setSession] = useState<any>(null)
-  const [status, setStatus] = useState('loading')
-  useEffect(() => {
-    fetch('https://login.prvis.com/api/auth/session', { credentials: 'include' })
-      .then(r => r.json())
-      .then(d => { setSession(d); setStatus(d?.user ? 'authenticated' : 'unauthenticated') })
-      .catch(() => setStatus('unauthenticated'))
-  }, [])
-  const router = useRouter()
   const [current, setCurrent] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [mode, setMode] = useState<'default' | 'custom'>('default')
@@ -38,23 +28,17 @@ export default function RiskMethodologyPage() {
   const [saveMsg, setSaveMsg] = useState('')
 
   useEffect(() => {
-    if (status === 'unauthenticated') router.push(process.env.NEXT_PUBLIC_LOGIN_URL || 'https://login.prvis.com/login')
-  }, [status, router])
-
-  useEffect(() => {
-    if (session) {
-      fetch('/api/admin/methodology').then(r => r.json()).then(d => {
-        setCurrent(d.methodology)
-        if (!d.usingDefault && d.methodology) {
-          setMode('custom')
-          setFormula(d.methodology.formula || 'likelihood * impact')
-          setThresholds(d.methodology.thresholds || DEFAULT_THRESHOLDS)
-          setLabel(d.methodology.label || '')
-        }
-        setLoading(false)
-      }).catch(() => setLoading(false))
-    }
-  }, [session])
+    fetch('/api/admin/methodology').then(r => r.json()).then(d => {
+      setCurrent(d.methodology)
+      if (!d.usingDefault && d.methodology) {
+        setMode('custom')
+        setFormula(d.methodology.formula || 'likelihood * impact')
+        setThresholds(d.methodology.thresholds || DEFAULT_THRESHOLDS)
+        setLabel(d.methodology.label || '')
+      }
+      setLoading(false)
+    }).catch(() => setLoading(false))
+  }, [])
 
   const testFormula = async () => {
     setTestError('')
@@ -91,7 +75,7 @@ export default function RiskMethodologyPage() {
     return thresholds[thresholds.length - 1].rating
   }
 
-  if (!session || loading) return (
+  if (loading) return (
     <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <span className="spinner" />
     </div>

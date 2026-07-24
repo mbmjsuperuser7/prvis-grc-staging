@@ -94,7 +94,14 @@ export async function POST(req: NextRequest) {
   const claims = await getSessionClaims(req)
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
 
-  const { orgId, connectorId, frameworkId } = await req.json()
+  // SECURITY FIX: orgId must come from the verified session, never from the client-
+  // supplied request body -- previously `const { orgId, ... } = await req.json()` let
+  // any authenticated user pass an arbitrary orgId and scan/read another org's
+  // connectors and findings. connectorId/frameworkId are fine from the body (they're
+  // not identity-scoping values), orgId is not.
+  const { connectorId, frameworkId } = await req.json()
+  const orgId = claims.orgId
+  if (!orgId) return NextResponse.json({ error: 'No org context' }, { status: 400 })
 
   // Get connector credentials
   const connectorCol = await getIdentityCollection('connectors')

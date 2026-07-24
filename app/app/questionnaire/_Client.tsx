@@ -1,7 +1,6 @@
 'use client'
 import { useEffect, useState, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { useRouter } from 'next/navigation'
 export const dynamic = 'force-dynamic'
 import Nav from '@/components/Nav'
 import Link from 'next/link'
@@ -16,15 +15,6 @@ type Step = 'list' | 'config' | 'questions' | 'complete'
 type Answers = Record<string, string | string[]>
 
 function QuestionnairePageInner() {
-  const [session, setSession] = useState<any>(null)
-  const [status, setStatus] = useState('loading')
-  useEffect(() => {
-    fetch('https://login.prvis.com/api/auth/session', { credentials: 'include' })
-      .then(r => r.json())
-      .then(d => { setSession(d); setStatus(d?.user ? 'authenticated' : 'unauthenticated') })
-      .catch(() => setStatus('unauthenticated'))
-  }, [])
-  const router = useRouter()
   const [step, setStep] = useState<Step>('list')
   const [questionnaires, setQuestionnaires] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
@@ -53,25 +43,13 @@ function QuestionnairePageInner() {
   const { can: canFeature } = useEntitlements()
 
   useEffect(() => {
-    if (status === 'unauthenticated') router.push(process.env.NEXT_PUBLIC_LOGIN_URL || 'https://login.prvis.com/login')
-  }, [status, router])
+    fetch('/api/questionnaire').then(r => r.json()).then(d => {
+      setQuestionnaires(d.questionnaires || [])
+      setLoading(false)
+    }).catch(() => setLoading(false))
+  }, [])
 
-  useEffect(() => {
-    if (session) {
-      fetch('/api/questionnaire').then(r => r.json()).then(d => {
-        setQuestionnaires(d.questionnaires || [])
-        setLoading(false)
-      }).catch(() => setLoading(false))
-    }
-  }, [session])
-
-  if (status === 'loading') return <LoadingScreen />
-  if (!session) return (
-    <div style={{ minHeight:'100vh', background:'var(--bg)', display:'flex',
-      alignItems:'center', justifyContent:'center' }}>
-      <span className="spinner" />
-    </div>
-  )
+  if (loading) return <LoadingScreen />
 
   const startQuestionnaire = () => {
     if (!vendorName.trim()) return alert('Please enter the vendor name.')

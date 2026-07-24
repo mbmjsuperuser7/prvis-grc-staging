@@ -59,22 +59,18 @@ export default function OnboardingPage() {
   const [step,     setStep]     = useState<Step>('welcome')
   const [ctx,      setCtx]      = useState<Record<string,any>>({})
   const [saving,   setSaving]   = useState(false)
-  const [orgId,    setOrgId]    = useState('')
   const router = useRouter()
 
   useEffect(() => {
-    fetch('https://login.prvis.com/api/auth/session', { credentials:'include' })
-      .then(r => r.json())
-      .then(d => {
-        if (!d?.user) { router.push('https://login.prvis.com/login'); return }
-        const oid = d.user.orgs?.[0]?.orgId
-        if (!oid) { router.push('https://account.prvis.com/dashboard'); return }
-        setOrgId(oid)
-        // Load existing context if any
-        fetch(`/api/compliance/context?orgId=${oid}`)
-          .then(r => r.json())
-          .then(d => { if (d.context?.complete) router.push('/compliance') })
+    // /api/compliance/context derives orgId from the verified session server-side and
+    // returns 400 if the user has no org -- no need for a separate client-side session
+    // fetch just to check org membership.
+    fetch(`/api/compliance/context`)
+      .then(r => {
+        if (r.status === 400) { router.push('https://account.prvis.com/dashboard'); return null }
+        return r.json()
       })
+      .then(d => { if (d?.context?.complete) router.push('/compliance') })
   }, [])
 
   const update = (key: string, value: any) => setCtx(p => ({...p, [key]: value}))
@@ -90,7 +86,7 @@ export default function OnboardingPage() {
       setSaving(true)
       await fetch('/api/compliance/context', {
         method:'PUT', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ orgId, ...ctx })
+        body: JSON.stringify({ ...ctx })
       })
       setSaving(false)
       setStep('done')

@@ -9,7 +9,9 @@ export async function GET(req: NextRequest) {
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
 
   const { searchParams } = req.nextUrl
-  const orgId       = searchParams.get('orgId') || claims.activeOrgId
+  // SECURITY FIX: was `searchParams.get('orgId') || claims.activeOrgId` -- let any
+  // authenticated user read another org's evidence by supplying its orgId in the query.
+  const orgId       = claims.activeOrgId
   const frameworkId = searchParams.get('frameworkId')
   const controlId   = searchParams.get('controlId')
 
@@ -29,11 +31,14 @@ export async function POST(req: NextRequest) {
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
 
   const body = await req.json()
+  // SECURITY FIX: was destructured directly from the client body -- let any authenticated
+  // user attach evidence to another org's controls.
   const {
-    orgId, controlIds, type, title, description,
+    controlIds, type, title, description,
     content, fileName, fileUrl, mimeType, expiresAt,
     approvedBy, approvedAt
   } = body
+  const orgId = claims.activeOrgId
 
   if (!orgId || !controlIds?.length || !type || !title)
     return NextResponse.json({ error: 'orgId, controlIds, type, title required' }, { status: 400 })

@@ -9,7 +9,9 @@ export async function GET(req: NextRequest) {
 
   const { searchParams } = req.nextUrl
   const frameworkId = searchParams.get('frameworkId') || 'soc2'
-  const orgId       = searchParams.get('orgId') || claims.activeOrgId || claims.organization?.id
+  // SECURITY FIX: was `searchParams.get('orgId') || claims.activeOrgId || ...` -- let any
+  // authenticated user read another org's audit package by supplying its orgId in the query.
+  const orgId       = claims.activeOrgId || claims.organization?.id
   const region      = claims.region || 'us'
 
   // Load org info

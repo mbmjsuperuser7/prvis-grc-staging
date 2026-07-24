@@ -1,6 +1,6 @@
 'use client'
 import { useState, useEffect, useCallback } from 'react'
-import { useParams, useRouter } from 'next/navigation'
+import { useParams } from 'next/navigation'
 import Nav from '@/components/Nav'
 import Link from 'next/link'
 
@@ -22,7 +22,6 @@ const TIER_META: Record<string, { label:string; color:string }> = {
 
 export default function FrameworkDetailPage() {
   const { frameworkId } = useParams<{ frameworkId: string }>()
-  const [session,     setSession]     = useState<any>(null)
   const [controls,    setControls]    = useState<any[]>([])
   const [framework,   setFramework]   = useState<any>(null)
   const [stats,       setStats]       = useState<any>(null)
@@ -30,11 +29,9 @@ export default function FrameworkDetailPage() {
   const [activeFamily,setActiveFamily]= useState<string>('all')
   const [selected,    setSelected]    = useState<any>(null)
   const [loading,     setLoading]     = useState(true)
-  const [orgId,       setOrgId]       = useState('')
-  const router = useRouter()
 
-  const loadControls = useCallback(async (oid: string) => {
-    const res  = await fetch(`/api/compliance/org-controls?frameworkId=${frameworkId}&orgId=${oid}`)
+  const loadControls = useCallback(async () => {
+    const res  = await fetch(`/api/compliance/org-controls?frameworkId=${frameworkId}`)
     const data = await res.json()
     setControls(data.controls || [])
     setFramework(data.framework)
@@ -45,15 +42,7 @@ export default function FrameworkDetailPage() {
   }, [frameworkId])
 
   useEffect(() => {
-    fetch('https://login.prvis.com/api/auth/session', { credentials:'include' })
-      .then(r => r.json())
-      .then(d => {
-        if (!d?.user) { router.push('https://login.prvis.com/login'); return }
-        setSession(d)
-        const oid = d.user.orgId || d.user.activeOrgId || d.user.orgId || d.user.activeOrgId || d.user.orgs?.[0]?.orgId || d.user.sub
-        setOrgId(oid)
-        loadControls(oid)
-      })
+    loadControls()
   }, [loadControls])
 
   const filtered = activeFamily === 'all'
@@ -171,7 +160,7 @@ export default function FrameworkDetailPage() {
                 <div style={{ fontSize:14 }}>Select a control to view details</div>
               </div>
             ) : (
-              <ControlDetail control={selected} orgId={orgId} frameworkId={frameworkId}
+              <ControlDetail control={selected} frameworkId={frameworkId}
                 onStatusChange={(status) => {
                   setControls(prev => prev.map(c => c.id === selected.id ? {...c, status} : c))
                   setSelected((prev: any) => ({...prev, status}))
@@ -184,8 +173,8 @@ export default function FrameworkDetailPage() {
   )
 }
 
-function ControlDetail({ control, orgId, frameworkId, onStatusChange }: {
-  control: any; orgId: string; frameworkId: string; onStatusChange: (s: string) => void
+function ControlDetail({ control, frameworkId, onStatusChange }: {
+  control: any; frameworkId: string; onStatusChange: (s: string) => void
 }) {
   const [updating, setUpdating] = useState(false)
   const [comment,  setComment]  = useState('')
@@ -232,7 +221,7 @@ function ControlDetail({ control, orgId, frameworkId, onStatusChange }: {
     setUpdating(true)
     await fetch('/api/compliance/org-controls', {
       method:'PATCH', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ orgId, frameworkId, controlId:control.id, status })
+      body: JSON.stringify({ frameworkId, controlId:control.id, status })
     })
     onStatusChange(status)
     setUpdating(false)

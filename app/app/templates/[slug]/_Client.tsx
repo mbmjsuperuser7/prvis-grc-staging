@@ -9,14 +9,6 @@ import { PolicyGate } from '@prvis/pbac'
 import { useEntitlements } from '@/hooks/useEntitlements'
 
 export default function TemplateViewPage() {
-  const [session, setSession] = useState<any>(null)
-  const [status, setStatus] = useState('loading')
-  useEffect(() => {
-    fetch('https://login.prvis.com/api/auth/session', { credentials: 'include' })
-      .then(r => r.json())
-      .then(d => { setSession(d); setStatus(d?.user ? 'authenticated' : 'unauthenticated') })
-      .catch(() => setStatus('unauthenticated'))
-  }, [])
   const router = useRouter()
   const { slug } = useParams<{ slug: string }>()
   const [template, setTemplate] = useState<Template | null>(null)
@@ -30,17 +22,13 @@ export default function TemplateViewPage() {
   const { can: canFeature } = useEntitlements()
 
   useEffect(() => {
-    if (status === 'unauthenticated') router.push(process.env.NEXT_PUBLIC_LOGIN_URL || 'https://login.prvis.com/login')
-  }, [status, router])
-
-  useEffect(() => {
     const t = getTemplate(slug)
     if (!t) { router.push('/templates'); return }
     setTemplate(t)
     setContent(t.sections.map(s => s.content))
   }, [slug, router])
 
-  if (!session || !template) return null
+  if (!template) return null
 
   const availableLangs = SUPPORTED_LANGUAGES.filter(l => template.languages.includes(l.code))
 

@@ -1,6 +1,5 @@
 'use client'
 import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
 import Nav from '@/components/Nav'
 
 // Which controls each connector auto-collects evidence for
@@ -17,34 +16,27 @@ const CONNECTOR_CONTROL_MAP: Record<string, { label:string; controls:string[] }>
 }
 
 export default function ConnectorsPage() {
-  const [orgId,      setOrgId]      = useState('')
   const [connected,  setConnected]  = useState<string[]>([])
   const [loading,    setLoading]    = useState(true)
   const [scanning,   setScanning]   = useState<string|null>(null)
   const [scanResults,setScanResults]= useState<Record<string,any>>({})
-  const router = useRouter()
 
   useEffect(() => {
-    fetch('https://login.prvis.com/api/auth/session', { credentials:'include' })
+    fetch('https://login.prvis.com/api/connectors', { credentials:'include' })
       .then(r => r.json())
-      .then(d => {
-        if (!d?.user) { router.push('https://login.prvis.com/login'); return }
-        setOrgId(d.user.orgs?.[0]?.orgId || '')
-        setLoading(false)
-        // Load connected connectors from account app
-        fetch('https://login.prvis.com/api/connectors', { credentials:'include' })
-          .then(r => r.json())
-          .then(d => setConnected((d.connectors||[]).map((c:any)=>c.type)))
-          .catch(()=>{})
-      })
+      .then(d => setConnected((d.connectors||[]).map((c:any)=>c.type)))
+      .catch(()=>{})
+      .finally(() => setLoading(false))
   }, [])
 
   const runScan = async (connectorId: string) => {
     setScanning(connectorId)
-    // Trigger evidence collection for this connector
+    // Trigger evidence collection for this connector -- orgId is derived server-side
+    // from the session now, not sent from here (was a real security bug: see the fix
+    // in /api/compliance/scan)
     const res  = await fetch('/api/compliance/scan', {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ orgId, connectorId, frameworkId:'soc2' })
+      body: JSON.stringify({ connectorId, frameworkId:'soc2' })
     })
     const data = await res.json()
     setScanResults(p => ({...p, [connectorId]: data}))
