@@ -1,8 +1,8 @@
 export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { getSessionClaims } from '@/lib/session'
-import { getUserCollection, getIdentityCollection } from '@prvis/db'
-import { getOrgRegion } from '@/lib/org-region'
+import { getUserCollection } from '@prvis/db'
+import { getOrgRegion, getOrgById } from '@/lib/org-region'
 
 type GenerationType =
   | 'risk_assessment'
@@ -293,9 +293,8 @@ export async function POST(req: NextRequest) {
   if (!orgId || !generationType)
     return NextResponse.json({ error: 'orgId and generationType required' }, { status: 400 })
 
-  // Load org context
-  const orgs  = await getIdentityCollection('orgs')
-  const org   = await orgs.findOne({ _id: orgId as any })
+  // Load org context -- FIXED: was a single, always-Americas collection
+  const org = await getOrgById(orgId)
   if (!org) return NextResponse.json({ error: 'Organisation not found' }, { status: 404 })
 
   // Load org GRC context

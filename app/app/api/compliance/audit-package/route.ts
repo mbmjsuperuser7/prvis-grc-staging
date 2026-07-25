@@ -1,8 +1,8 @@
 export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { getSessionClaims } from '@/lib/session'
-import { getUserCollection, getIdentityCollection } from '@prvis/db'
-import { getOrgRegion } from '@/lib/org-region'
+import { getUserCollection } from '@prvis/db'
+import { getOrgRegion, getOrgById } from '@/lib/org-region'
 
 export async function GET(req: NextRequest) {
   const claims = await getSessionClaims(req)
@@ -15,9 +15,8 @@ export async function GET(req: NextRequest) {
   const orgId       = claims.activeOrgId || claims.organization?.id
   const region      = await getOrgRegion(orgId)  // FIXED: was the logged-in user's own region
 
-  // Load org info
-  const orgCol  = await getIdentityCollection('orgs')
-  const org     = await orgCol.findOne({ _id: orgId as any })
+  // Load org info -- FIXED: was a single, always-Americas collection
+  const org = await getOrgById(orgId)
 
   // Load controls
   const ctrlCol  = await getUserCollection(region, 'org_controls')
