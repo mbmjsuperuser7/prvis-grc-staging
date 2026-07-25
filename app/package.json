@@ -17,16 +17,17 @@
     "@aws-sdk/client-iam": "^3.1066.0",
     "@aws-sdk/client-s3": "^3.1066.0",
     "@aws-sdk/client-sts": "^3.1066.0",
-    "@prvis/db": "file:../packages/db",
-    "@prvis/entitlements": "file:../packages/entitlements",
-    "@prvis/pbac": "file:../packages/pbac",
-    "@prvis/storage": "file:../packages/storage",
+    "@prvis/db": "file:./packages/db",
+    "@prvis/entitlements": "file:./packages/entitlements",
+    "@prvis/pbac": "file:./packages/pbac",
+    "@prvis/storage": "file:./packages/storage",
     "jose": "^5.2.3",
     "mathjs": "12.4.1",
     "mongodb": "6.6.1",
     "next": "14.2.3",
     "react": "18.3.1",
-    "react-dom": "18.3.1"
+    "react-dom": "18.3.1",
+    "@aws-sdk/s3-request-presigner": "^3.1066.0"
   },
   "devDependencies": {
     "@cloudflare/next-on-pages": "1.13.2",

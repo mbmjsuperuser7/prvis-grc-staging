@@ -5,19 +5,23 @@ RUN apk add --no-cache libc6-compat
 
 FROM base AS deps
 # @prvis/db, @prvis/pbac, @prvis/entitlements, @prvis/storage are vendored as local
-# files (packages/), not git dependencies -- npm has a known, longstanding bug where
-# git+https:// GitHub URLs get silently rewritten to ssh:// internally, before any
-# git config url.insteadOf rewrite can intercept it (confirmed via multiple real,
-# independent bug reports, some dating back to 2017, still occurring). Fighting that
-# with SSH keys/secrets was more fragile than just vendoring the source directly --
-# no network access needed for these four packages at all during the build.
-COPY packages/ /packages/
+# files (app/packages/) instead of git dependencies -- npm has a known, longstanding
+# bug where git+https://github.com URLs get silently rewritten to ssh:// internally,
+# before any git config url.insteadOf rewrite can intercept it (confirmed via
+# multiple real, independent bug reports, some dating to 2017, still occurring).
+# Nested INSIDE app/ (not a sibling) so Node's module resolution can actually find
+# app/node_modules when resolving imports from the vendored package code -- a
+# sibling directory would be invisible to Node's normal upward directory walk.
+# Their own transitive dependencies (mongodb, @aws-sdk/*) are added directly to
+# app/package.json itself, since a plain file: reference doesn't auto-install a
+# vendored package's own separate dependencies the way real npm workspaces would.
 COPY app/package.json app/package-lock.json* ./
+COPY app/packages/ ./packages/
 RUN npm install
 
 FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
-COPY --from=deps /packages /packages
+COPY --from=deps /app/packages ./packages
 COPY app/ .
 RUN npx next build
 

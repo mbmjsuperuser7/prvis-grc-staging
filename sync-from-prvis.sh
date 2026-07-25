@@ -37,12 +37,14 @@ echo "[sync] Restoring this repo's own real .env.example (source repo's copy is 
 git checkout HEAD -- app/.env.example
 
 echo "[sync] Syncing vendored packages (db, pbac, entitlements, storage) -- these are now"
-echo "       local files (see the git+https ssh-rewrite bug noted in the Dockerfile), so"
-echo "       they need this same explicit re-sync whenever the source changes."
+echo "       local files nested inside app/packages/ (see the git+https ssh-rewrite bug"
+echo "       noted in the Dockerfile), so they need this same explicit re-sync whenever"
+echo "       the source changes."
 for pkg in db pbac entitlements storage; do
-  rm -rf "packages/$pkg"
-  cp -r "$PRVIS_REPO/packages/$pkg" "packages/$pkg"
-  rm -rf "packages/$pkg/node_modules"
+  rm -rf "app/packages/$pkg"
+  mkdir -p "app/packages"
+  cp -r "$PRVIS_REPO/packages/$pkg" "app/packages/$pkg"
+  rm -rf "app/packages/$pkg/node_modules"
 done
 
 echo "[sync] Done. Review 'git status'/'git diff' before committing."
