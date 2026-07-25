@@ -1,21 +1,23 @@
 # syntax=docker/dockerfile:1
 FROM node:20-alpine AS base
 WORKDIR /app
-RUN apk add --no-cache libc6-compat git
+RUN apk add --no-cache libc6-compat
 
 FROM base AS deps
+# @prvis/db, @prvis/pbac, @prvis/entitlements, @prvis/storage are vendored as local
+# files (packages/), not git dependencies -- npm has a known, longstanding bug where
+# git+https:// GitHub URLs get silently rewritten to ssh:// internally, before any
+# git config url.insteadOf rewrite can intercept it (confirmed via multiple real,
+# independent bug reports, some dating back to 2017, still occurring). Fighting that
+# with SSH keys/secrets was more fragile than just vendoring the source directly --
+# no network access needed for these four packages at all during the build.
+COPY packages/ /packages/
 COPY app/package.json app/package-lock.json* ./
-# @prvis/db, @prvis/pbac, @prvis/entitlements are PRIVATE repos, resolved via git
-# dependency (see package.json). Needs real authentication to fetch during the
-# build -- using a BuildKit secret mount so the token is used only for this RUN
-# step and never persisted in any image layer (a plain ARG/ENV would leak it into
-# image history permanently, which a --mount=type=secret does not).
-RUN --mount=type=secret,id=github_token \
-    git config --global url."https://x-access-token:$(cat /run/secrets/github_token)@github.com/".insteadOf "https://github.com/" \
-    && npm install
+RUN npm install
 
 FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
+COPY --from=deps /packages /packages
 COPY app/ .
 RUN npx next build
 

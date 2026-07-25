@@ -27,8 +27,6 @@ jobs:
         with:
           context: .
           push: true
-          secrets: |
-            github_token=${{ secrets.PKG_ACCESS_TOKEN }}
           tags: |
             ghcr.io/mbmjsuperuser7/prvis-grc:latest
             ghcr.io/mbmjsuperuser7/prvis-grc:${{ github.sha }}

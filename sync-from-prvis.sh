@@ -19,17 +19,30 @@ rm -rf app
 cp -r "$PRVIS_REPO/apps/grc" app
 rm -rf app/node_modules
 
-echo "[sync] Restoring the git-dependency package.json entries (source repo has '*', which never works standalone) ..."
+echo "[sync] Restoring the vendored-package (file:) entries in package.json -- source repo's"
+echo "       version has '*', which never works standalone; git+https was tried and"
+echo "       abandoned due to npm's known ssh-rewrite bug (see Dockerfile comment) ..."
 python3 - << 'PYEOF'
 import json
 path = "app/package.json"
 d = json.load(open(path))
-for pkg in ["db", "entitlements", "pbac", "storage"]:
-    d["dependencies"][f"@prvis/{pkg}"] = f"git+https://github.com/mbmjsuperuser7/prvis-pkg-{pkg}.git"
+d["dependencies"]["@prvis/db"] = "file:../packages/db"
+d["dependencies"]["@prvis/entitlements"] = "file:../packages/entitlements"
+d["dependencies"]["@prvis/pbac"] = "file:../packages/pbac"
+d["dependencies"]["@prvis/storage"] = "file:../packages/storage"
 json.dump(d, open(path, "w"), indent=2)
 PYEOF
 
 echo "[sync] Restoring this repo's own real .env.example (source repo's copy is stale/pre-Keycloak) ..."
 git checkout HEAD -- app/.env.example
+
+echo "[sync] Syncing vendored packages (db, pbac, entitlements, storage) -- these are now"
+echo "       local files (see the git+https ssh-rewrite bug noted in the Dockerfile), so"
+echo "       they need this same explicit re-sync whenever the source changes."
+for pkg in db pbac entitlements storage; do
+  rm -rf "packages/$pkg"
+  cp -r "$PRVIS_REPO/packages/$pkg" "packages/$pkg"
+  rm -rf "packages/$pkg/node_modules"
+done
 
 echo "[sync] Done. Review 'git status'/'git diff' before committing."
