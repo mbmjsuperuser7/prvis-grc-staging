@@ -7,9 +7,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSessionFromReq } from '@/lib/session'
 import { can } from '@prvis/pbac'
-import { getUserCollection } from '@prvis/db'
-import { getOrgById } from '@/lib/org-region'
-import { getRegionalIdentityCollection } from '@prvis/db'
+import { getUserCollection, getIdentityCollection } from '@prvis/db'
 import { evaluate } from 'mathjs'
 
 export async function GET(req: NextRequest) {
@@ -77,14 +75,9 @@ export async function POST(req: NextRequest) {
     createdAt:       new Date(),
   })
 
-  // Update org settings to 'custom' -- FIXED: was a single, always-Americas
-  // collection; find the org first (searches all shards) to know which region's
-  // collection to actually update.
-  const orgForUpdate = await getOrgById(orgId)
-  if (orgForUpdate) {
-    const orgs = await getRegionalIdentityCollection(orgForUpdate.region || 'americas', 'orgs')
-    await orgs.updateOne({ _id: orgId as any }, { $set: { 'settings.riskMethodology': 'custom' } })
-  }
+  // Update org settings to 'custom'
+  const orgs = await getIdentityCollection('orgs')
+  await orgs.updateOne({ _id: orgId as any }, { $set: { 'settings.riskMethodology': 'custom' } })
 
   return NextResponse.json({ methodologyId: result.insertedId.toString() }, { status: 201 })
 }

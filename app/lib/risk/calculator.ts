@@ -4,8 +4,7 @@
  * Falls back to Prvis default if no custom methodology is set.
  */
 
-import { getUserCollection } from '@prvis/db'
-import { getOrgById } from '@/lib/org-region'
+import { getUserCollection, getIdentityCollection } from '@prvis/db'
 import { evaluate } from 'mathjs'
 
 export interface RiskScore {
@@ -69,7 +68,8 @@ export async function calculateRiskScore(params: {
   // Load org methodology
   let methodology = null
   try {
-    const org = await getOrgById(orgId)
+    const orgs = await getIdentityCollection('orgs')
+    const org = await orgs.findOne({ _id: orgId as any })
     if (org?.settings?.riskMethodology === 'custom') {
       const methodCol = await getUserCollection(region, 'risk_methodologies')
       methodology = await methodCol.findOne({ orgId, active: true })

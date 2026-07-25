@@ -69,48 +69,6 @@ export async function getRegionalCollection(region: Region, name: string) {
   return db.collection(name)
 }
 
-// ── Regional identity DB — users, and other genuinely personal identity data ─
-// FIXED: getIdentityCollection() below was unconditionally "always Americas" for
-// every user regardless of their real region -- a real data-residency gap for
-// personal data (email, and previously duplicated name data) belonging to EU/APAC
-// users. Separate database name from getRegionalDb's 'prvis-grc' -- users/orgs
-// are cross-product identity concepts, not GRC's own data, and shouldn't live in
-// a database literally named after one specific product.
-export async function getRegionalIdentityDb(region: Region | string): Promise<Db> {
-  const client = await getClient(normalizeRegion(region as string))
-  return client.db('prvis-identity-regional')
-}
-
-export async function getRegionalIdentityCollection(region: Region | string, name: string) {
-  const db = await getRegionalIdentityDb(region)
-  return db.collection(name)
-}
-
-// Reusable helpers for the two real patterns beyond "I already know my own region":
-// (1) looking up someone else's record when their region isn't known yet (by handle,
-//     email, etc. -- not by kcUserId from an authenticated session, which should use
-//     claims.region directly instead, no cross-region search needed).
-// (2) admin/staff tools that need to see users across every region at once.
-// Low-frequency by nature (not a hot path for any single user's own requests), so
-// checking all three shards in parallel is the honest, correct trade-off rather than
-// building a separate index/routing collection for what's fundamentally a rare need.
-export async function findUserAcrossRegions(filter: Record<string, any>, name = 'users') {
-  const regions: Region[] = ['americas', 'eu', 'apac']
-  const cols = await Promise.all(regions.map(r => getRegionalIdentityCollection(r, name)))
-  for (const col of cols) {
-    const doc = await col.findOne(filter)
-    if (doc) return doc
-  }
-  return null
-}
-
-export async function findUsersAcrossRegions(filter: Record<string, any> = {}, name = 'users') {
-  const regions: Region[] = ['americas', 'eu', 'apac']
-  const cols = await Promise.all(regions.map(r => getRegionalIdentityCollection(r, name)))
-  const results = await Promise.all(cols.map(col => col.find(filter).toArray()))
-  return results.flat()
-}
-
 // ── Convenience: get collection for a known user region ──────────────────────
 export async function getUserCollection(userRegion: string, name: string) {
   return getRegionalCollection(normalizeRegion(userRegion || 'americas'), name)

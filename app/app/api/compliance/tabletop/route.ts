@@ -1,8 +1,8 @@
 export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { getSessionClaims } from '@/lib/session'
-import { getUserCollection } from '@prvis/db'
-import { getOrgRegion, getOrgById } from '@/lib/org-region'
+import { getUserCollection, getIdentityCollection } from '@prvis/db'
+import { getOrgRegion } from '@/lib/org-region'
 
 const SCENARIO_TYPES = [
   { id:'ransomware',          label:'Ransomware attack on production' },
@@ -37,8 +37,8 @@ export async function POST(req: NextRequest) {
   // Load org context
   const ctxCol  = await getUserCollection(region, 'org_context')
   const context = await ctxCol.findOne({ orgId }) || {}
-  // FIXED: was a single, always-Americas collection
-  const org     = await getOrgById(orgId)
+  const orgs    = await getIdentityCollection('orgs')
+  const org     = await orgs.findOne({ _id: orgId as any })
 
   const scenarioLabel = SCENARIO_TYPES.find(s => s.id === scenarioType)?.label || scenarioType
 

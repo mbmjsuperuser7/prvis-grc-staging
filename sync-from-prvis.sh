@@ -26,10 +26,16 @@ python3 - << 'PYEOF'
 import json
 path = "app/package.json"
 d = json.load(open(path))
-d["dependencies"]["@prvis/db"] = "file:../packages/db"
-d["dependencies"]["@prvis/entitlements"] = "file:../packages/entitlements"
-d["dependencies"]["@prvis/pbac"] = "file:../packages/pbac"
-d["dependencies"]["@prvis/storage"] = "file:../packages/storage"
+d["dependencies"]["@prvis/db"] = "file:./packages/db"
+d["dependencies"]["@prvis/entitlements"] = "file:./packages/entitlements"
+d["dependencies"]["@prvis/pbac"] = "file:./packages/pbac"
+d["dependencies"]["@prvis/storage"] = "file:./packages/storage"
+# @prvis/storage's own package.json needs these -- vendoring as plain files doesn't
+# auto-install a package's own transitive dependencies the way a real npm workspace
+# would, so they have to be declared directly here too. Real build failure without
+# this, found and fixed once already -- capturing it in the sync script itself now
+# so it doesn't get silently lost on the next sync.
+d["dependencies"]["@aws-sdk/s3-request-presigner"] = d["dependencies"].get("@aws-sdk/client-s3", "^3.1066.0")
 json.dump(d, open(path, "w"), indent=2)
 PYEOF
 
