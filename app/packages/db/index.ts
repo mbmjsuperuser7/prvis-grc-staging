@@ -47,10 +47,15 @@ async function getClient(region: Region | 'identity'): Promise<MongoClient> {
   return global._prvisDbClients![region]!
 }
 
-// ── Identity DB — users, orgs, policies (always Americas) ───────────────────
+// ── Identity DB — users, orgs, policies ──────────────────────────────────────
+// Renamed from 'prvis-identity' to 'user-db-amer', matching the agreed naming
+// convention (user-db-amer/eu/apac) -- migration already completed and verified
+// byte-for-byte identical. Still Americas-only for now; the actual multi-region
+// routing logic is a deliberately separate, later step, not bundled into this
+// rename (that combination is exactly what went wrong before).
 export async function getIdentityDb(): Promise<Db> {
   const client = await getClient('identity')
-  return client.db('prvis-identity')
+  return client.db('user-db-amer')
 }
 
 export async function getIdentityCollection(name: string) {
@@ -59,9 +64,19 @@ export async function getIdentityCollection(name: string) {
 }
 
 // ── Regional DB — customer data (GRC documents, questionnaires, etc.) ────────
+// Database name itself is now region-specific too (grc-db-amer/eu/apac), matching
+// the agreed convention -- this function already took a region parameter and
+// connected to the correct cluster; only the database NAME within that cluster
+// was still constant. 'americas' maps to the 'amer' suffix specifically since
+// normalizeRegion returns the full word, not the convention's abbreviation.
+function regionSuffix(region: Region): string {
+  return region === 'americas' ? 'amer' : region
+}
+
 export async function getRegionalDb(region: Region | string): Promise<Db> {
-  const client = await getClient(normalizeRegion(region as string))
-  return client.db('prvis-grc')
+  const normalized = normalizeRegion(region as string)
+  const client = await getClient(normalized)
+  return client.db(`grc-db-${regionSuffix(normalized)}`)
 }
 
 export async function getRegionalCollection(region: Region, name: string) {
