@@ -50,6 +50,7 @@ export function createAuthMiddleware() {
 export async function getSessionClaims(req: NextRequest): Promise<any | null> {
   // Dynamically import Node.js crypto — only works in Node.js runtime (API routes)
   const { default: crypto } = await import('crypto')
+  const { verifyTokenSignature } = await import('@prvis/kc-multi-region')
 
   const raw = req.cookies.get(COOKIE_NAME)?.value
   if (!raw) return null
@@ -67,21 +68,10 @@ export async function getSessionClaims(req: NextRequest): Promise<any | null> {
     const decrypted = Buffer.concat([d.update(enc), d.final()]).toString()
     const session   = JSON.parse(decrypted)
 
-    // Verify JWT
-    const parts   = session.accessToken.split('.')
-    const header  = JSON.parse(Buffer.from(parts[0], 'base64url').toString())
-    const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString())
-
-    if (payload.exp * 1000 < Date.now()) return null
-
-    const jwksUrl = `${process.env.KEYCLOAK_INTERNAL_URL}/realms/${process.env.KEYCLOAK_REALM || 'prvis'}/protocol/openid-connect/certs`
-    const jwks    = await fetch(jwksUrl).then(r => r.json())
-    const jwk     = jwks.keys?.find((k: any) => k.kid === header.kid && k.use === 'sig')
-    if (!jwk) return null
-
-    const pubKey = crypto.createPublicKey({ key: { kty: jwk.kty, n: jwk.n, e: jwk.e }, format: 'jwk' })
-    const valid  = crypto.verify('sha256', Buffer.from(`${parts[0]}.${parts[1]}`), pubKey, Buffer.from(parts[2], 'base64url'))
-    return valid ? payload : null
+    // FIXED: previously always verified against a single, hardcoded EU JWKS
+    // endpoint -- a user authenticated via idp2/idp3 would fail here regardless
+    // of token validity, since each instance has its own separate signing keys.
+    return await verifyTokenSignature(session.accessToken, session.region, crypto)
   } catch { return null }
 }
 
@@ -103,8 +93,9 @@ export function getSessionFromReq(req: NextRequest): any | null {
 }
 
 // ── Server-component core: validate a raw cookie, refresh on expiry ───────────
-export async function refreshTokens(refreshToken: string): Promise<any> {
-  const url = `${process.env.KEYCLOAK_INTERNAL_URL}/realms/${process.env.KEYCLOAK_REALM || 'prvis'}/protocol/openid-connect/token`
+export async function refreshTokens(refreshToken: string, region?: string): Promise<any> {
+  const { getTokenUrl } = await import('@prvis/kc-multi-region')
+  const url = getTokenUrl(region)
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -122,33 +113,28 @@ export async function refreshTokens(refreshToken: string): Promise<any> {
 export async function claimsFromCookie(raw: string | undefined): Promise<any | null> {
   try {
     if (!raw) return null
-    const { createHash, createDecipheriv, createPublicKey, verify: cryptoVerify } = require('crypto')
+    const { createHash, createDecipheriv } = require('crypto')
+    const crypto = require('crypto')
+    const { verifyTokenSignature } = await import('@prvis/kc-multi-region')
     const secret = process.env.SESSION_SECRET || ''
     const key    = createHash('sha256').update(secret).digest()
     const buf    = Buffer.from(raw, 'base64url')
     const d      = createDecipheriv('aes-256-gcm', key, buf.slice(0,12)); d.setAuthTag(buf.slice(12,28))
     const session = JSON.parse(Buffer.concat([d.update(buf.slice(28)), d.final()]).toString())
     if (!session?.accessToken) return null
-    let parts = session.accessToken.split('.')
-    let header = JSON.parse(Buffer.from(parts[0],'base64url').toString())
-    let payload = JSON.parse(Buffer.from(parts[1],'base64url').toString())
-    if (payload.exp * 1000 < Date.now()) {
-      if (!session.refreshToken) return null
+
+    // FIXED: previously always verified against a single, hardcoded EU JWKS
+    // endpoint, and refreshed against the same fixed instance regardless of
+    // which one actually issued the token.
+    const region = session.region
+    let claims = await verifyTokenSignature(session.accessToken, region, crypto)
+    if (!claims && session.refreshToken) {
       try {
-        const r = await refreshTokens(session.refreshToken)
+        const r = await refreshTokens(session.refreshToken, region)
         if (!r?.access_token) return null
-        parts = r.access_token.split('.')
-        header = JSON.parse(Buffer.from(parts[0],'base64url').toString())
-        payload = JSON.parse(Buffer.from(parts[1],'base64url').toString())
-        if (payload.exp * 1000 < Date.now()) return null
+        claims = await verifyTokenSignature(r.access_token, region, crypto)
       } catch { return null }
     }
-    const kcUrl = `${process.env.KEYCLOAK_INTERNAL_URL}/realms/${process.env.KEYCLOAK_REALM || 'prvis'}/protocol/openid-connect/certs`
-    const jwks = await fetch(kcUrl).then(r=>r.json())
-    const jwk = jwks.keys?.find((k:any)=>k.kid===header.kid && k.use==='sig')
-    if (!jwk) return null
-    const pub = createPublicKey({ key:{ kty:jwk.kty, n:jwk.n, e:jwk.e }, format:'jwk' })
-    const valid = cryptoVerify('sha256', Buffer.from(`${parts[0]}.${parts[1]}`), pub, Buffer.from(parts[2],'base64url'))
-    return valid ? payload : null
+    return claims
   } catch { return null }
 }

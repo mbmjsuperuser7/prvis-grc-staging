@@ -30,6 +30,7 @@ d["dependencies"]["@prvis/db"] = "file:./packages/db"
 d["dependencies"]["@prvis/entitlements"] = "file:./packages/entitlements"
 d["dependencies"]["@prvis/pbac"] = "file:./packages/pbac"
 d["dependencies"]["@prvis/storage"] = "file:./packages/storage"
+d["dependencies"]["@prvis/kc-multi-region"] = "file:./packages/kc-multi-region"
 # @prvis/storage's own package.json needs these -- vendoring as plain files doesn't
 # auto-install a package's own transitive dependencies the way a real npm workspace
 # would, so they have to be declared directly here too. Real build failure without
@@ -46,7 +47,7 @@ echo "[sync] Syncing vendored packages (db, pbac, entitlements, storage) -- thes
 echo "       local files nested inside app/packages/ (see the git+https ssh-rewrite bug"
 echo "       noted in the Dockerfile), so they need this same explicit re-sync whenever"
 echo "       the source changes."
-for pkg in db pbac entitlements storage; do
+for pkg in db pbac entitlements storage kc-multi-region; do
   rm -rf "app/packages/$pkg"
   mkdir -p "app/packages"
   cp -r "$PRVIS_REPO/packages/$pkg" "app/packages/$pkg"

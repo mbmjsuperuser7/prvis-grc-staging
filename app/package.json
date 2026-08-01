@@ -27,7 +27,8 @@
     "next": "14.2.3",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "@aws-sdk/s3-request-presigner": "^3.1066.0"
+    "@aws-sdk/s3-request-presigner": "^3.1066.0",
+    "@prvis/kc-multi-region": "file:./packages/kc-multi-region"
   },
   "devDependencies": {
     "@cloudflare/next-on-pages": "1.13.2",
