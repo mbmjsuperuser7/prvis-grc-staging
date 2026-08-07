@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getSessionClaims } from '@/lib/session'
 import { getUserCollection, getIdentityCollection } from '@prvis/db'
 import { getOrgRegion } from '@/lib/org-region'
+import { requireAccess } from '@prvis/pbac'
 
 type ScanFinding = {
   control:  string
@@ -103,6 +104,9 @@ export async function POST(req: NextRequest) {
   const { connectorId, frameworkId } = await req.json()
   const orgId = claims.orgId
   if (!orgId) return NextResponse.json({ error: 'No org context' }, { status: 400 })
+
+  const gate = await requireAccess(claims, 'grc', 'write', 'document', frameworkId || undefined)
+  if (!gate.ok) return NextResponse.json({ error: gate.error }, { status: gate.status })
 
   // Get connector credentials
   const connectorCol = await getIdentityCollection('connectors')

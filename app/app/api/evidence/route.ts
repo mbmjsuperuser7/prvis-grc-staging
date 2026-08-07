@@ -4,6 +4,7 @@ import { getSessionClaims }  from '@/lib/session'
 import { getOrgCollection }  from '@prvis/db'
 import { getOrgRegion } from '@/lib/org-region'
 import { getPresignedUploadUrl } from '@prvis/storage'
+import { requireAccess } from '@prvis/pbac'
 import { randomUUID } from 'crypto'
 
 // GET /api/evidence?controlId=pcf:ac:mfa-privileged
@@ -12,6 +13,10 @@ export async function GET(req: NextRequest) {
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
   const orgId     = claims.orgId
   if (!orgId) return NextResponse.json({ error: 'No org context' }, { status: 400 })
+
+  const gate = await requireAccess(claims, 'grc', 'read', 'document')
+  if (!gate.ok) return NextResponse.json({ error: gate.error }, { status: gate.status })
+
   // FIXED: was claims.region (the logged-in user's own region) -- org-scoped data must
   // be keyed by the ORG's own stable region, not whichever employee happens to log in.
   const region    = await getOrgRegion(orgId)

@@ -7,6 +7,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSessionFromReq } from '@/lib/session'
 import { can, listAccessibleResources } from '@prvis/pbac'
+import { hasFeature } from '@prvis/entitlements'
 import { getUserCollection } from '@prvis/db'
 import { generateULID } from '@/lib/ulid'
 import { calculateRiskScore } from '@/lib/risk/calculator'
@@ -17,6 +18,14 @@ export async function POST(req: NextRequest) {
 
   const { userId, orgId, activeOrgId, region } = session as any
   const effectiveOrgId = activeOrgId || orgId
+
+  // ENTITLEMENT GATE — was missing entirely. Only applies to org accounts;
+  // personal accounts deliberately bypass PBAC too (below), via their own
+  // quarterly-limit system instead, and that existing behaviour is preserved.
+  if (orgId) {
+    const entitled = await hasFeature(orgId, 'grc', 'access').catch(() => false)
+    if (!entitled) return NextResponse.json({ error: 'Org not entitled to grc' }, { status: 403 })
+  }
 
   const allowed = await can(userId, orgId || 'personal', 'grc', 'write', 'questionnaire')
   // For personal accounts, bypass PBAC (no org) but enforce personal limits
@@ -96,6 +105,11 @@ export async function GET(req: NextRequest) {
 
   const { userId, orgId, activeOrgId, region } = session as any
   const effectiveOrgId = activeOrgId || orgId
+
+  if (orgId) {
+    const entitled = await hasFeature(orgId, 'grc', 'access').catch(() => false)
+    if (!entitled) return NextResponse.json({ error: 'Org not entitled to grc' }, { status: 403 })
+  }
 
   // Find which questionnaires this user can see
   const accessible = await listAccessibleResources(userId, orgId, 'grc', 'read', 'questionnaire')

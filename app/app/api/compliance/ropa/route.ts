@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getSessionClaims } from '@/lib/session'
 import { getOrgCollection } from '@prvis/db'
 import { getOrgRegion } from '@/lib/org-region'
+import { requireAccess } from '@prvis/pbac'
 import { randomUUID } from 'crypto'
 
 export async function GET(req: NextRequest) {
@@ -10,6 +11,13 @@ export async function GET(req: NextRequest) {
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
   const orgId = claims.orgId; const region = await getOrgRegion(orgId)  // FIXED: was the logged-in user's own region
   if (!orgId) return NextResponse.json({ error: 'No org context' }, { status: 400 })
+
+  // ROPA is a GDPR-specific requirement -- gate on 'gdpr' specifically, not a
+  // generic 'access' check, so an org entitled to iso27001 but not gdpr can't
+  // reach this via a different route.
+  const gate = await requireAccess(claims, 'grc', 'read', 'document', 'gdpr')
+  if (!gate.ok) return NextResponse.json({ error: gate.error }, { status: gate.status })
+
   const col    = await getOrgCollection(region, 'ropa', orgId)
   const entries = await col.find({}).sort({ createdAt: -1 }).toArray()
   return NextResponse.json({ entries })

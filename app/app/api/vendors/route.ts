@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getSessionClaims } from '@/lib/session'
 import { getUserCollection } from '@prvis/db'
 import { getOrgRegion } from '@/lib/org-region'
+import { requireAccess } from '@prvis/pbac'
 import { ObjectId } from 'mongodb'
 import crypto from 'crypto'
 
@@ -23,6 +24,11 @@ export async function GET(req: NextRequest) {
   const claims = await getSessionClaims(req)
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
   const orgId = claims.activeOrgId || claims.organization?.id
+  if (!orgId) return NextResponse.json({ error: 'No org context' }, { status: 400 })
+
+  const gate = await requireAccess(claims, 'grc', 'read', 'vendor')
+  if (!gate.ok) return NextResponse.json({ error: gate.error }, { status: gate.status })
+
   const col   = await getUserCollection(await getOrgRegion(orgId), 'vendors')  // FIXED: was claims.region
   const vendors = await col.find({ orgId }).sort({ createdAt: -1 }).limit(100).toArray()
   return NextResponse.json({ vendors })

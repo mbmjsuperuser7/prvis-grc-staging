@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getSessionClaims }  from '@/lib/session'
 import { getOrgCollection }  from '@prvis/db'
 import { getOrgRegion } from '@/lib/org-region'
+import { requireAccess } from '@prvis/pbac'
 import { randomUUID } from 'crypto'
 
 // GET /api/remediation?controlId=pcf:ac:mfa-privileged&status=open
@@ -10,10 +11,14 @@ export async function GET(req: NextRequest) {
   const claims = await getSessionClaims(req)
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
   const orgId     = claims.orgId
+  if (!orgId) return NextResponse.json({ error: 'No org context' }, { status: 400 })
+
+  const gate = await requireAccess(claims, 'grc', 'read', 'document')
+  if (!gate.ok) return NextResponse.json({ error: gate.error }, { status: gate.status })
+
   const region    = await getOrgRegion(orgId)  // FIXED: was claims.region
   const controlId = req.nextUrl.searchParams.get('controlId')
   const status    = req.nextUrl.searchParams.get('status')
-  if (!orgId) return NextResponse.json({ error: 'No org context' }, { status: 400 })
 
   const col    = await getOrgCollection(region, 'remediation_tasks', orgId)
   const filter: any = {}

@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getSessionClaims } from '@/lib/session'
 import { getUserCollection } from '@prvis/db'
 import { getOrgRegion } from '@/lib/org-region'
+import { requireAccess } from '@prvis/pbac'
 
 // GET — evidence for a specific control
 export async function GET(req: NextRequest) {
@@ -15,6 +16,10 @@ export async function GET(req: NextRequest) {
   const orgId       = claims.activeOrgId
   const frameworkId = searchParams.get('frameworkId')
   const controlId   = searchParams.get('controlId')
+  if (!orgId) return NextResponse.json({ error: 'No org context' }, { status: 400 })
+
+  const gate = await requireAccess(claims, 'grc', 'read', 'document', frameworkId || undefined)
+  if (!gate.ok) return NextResponse.json({ error: gate.error }, { status: gate.status })
 
   const col   = await getUserCollection(await getOrgRegion(orgId), 'evidence')
   const query: any = { orgId }

@@ -10,6 +10,8 @@ import { getOrgCollection, getSystemCollection } from '@prvis/db'
 import { getOrgRegion } from '@/lib/org-region'
 import { PCF_CONTROLS }              from '@/lib/pcf/controls'
 import { PCF_FRAMEWORK_MAP }         from '@/lib/pcf/framework-map'
+import { hasFeature }                from '@prvis/entitlements'
+import { can }                       from '@prvis/pbac'
 
 // GET /api/compliance/org-controls?frameworkId=soc2
 export async function GET(req: NextRequest) {
@@ -21,6 +23,25 @@ export async function GET(req: NextRequest) {
   const frameworkId = req.nextUrl.searchParams.get('frameworkId')
   if (!orgId)       return NextResponse.json({ error: 'No org context' }, { status: 400 })
   if (!frameworkId) return NextResponse.json({ error: 'frameworkId required' }, { status: 400 })
+
+  // ── GATE 1: ENTITLEMENT — does the ORG even have this framework at all? ─────
+  // This is precisely, physically, THE line. Not a diagram. If customX bought
+  // iso27001 but not gdpr, this is what blocks the gdpr request outright --
+  // before ANY database is touched, before ANY user-level check even runs.
+  const entitled = await hasFeature(orgId, 'grc', frameworkId).catch(() => false)
+  if (!entitled) {
+    return NextResponse.json({ error: `Org not entitled to ${frameworkId}` }, { status: 403 })
+  }
+
+  // ── GATE 2: PBAC — given the org HAS it, can THIS SPECIFIC USER see it? ──────
+  // This is where Vikas-vs-Claude, iso27001-vs-gdpr actually gets enforced.
+  // frameworkId (already known, from the URL, right here) becomes the
+  // resourceId -- this is the "already have the real data in hand" moment,
+  // no separate lookup needed, because frameworkId already IS the thing.
+  const authorized = await can(claims.sub, orgId, 'grc', 'read', 'methodology', frameworkId)
+  if (!authorized) {
+    return NextResponse.json({ error: `Not authorized for ${frameworkId}` }, { status: 403 })
+  }
 
   // Get framework requirements — try system DB first, fall back to in-memory catalogue
   let requirements: any[] = []
