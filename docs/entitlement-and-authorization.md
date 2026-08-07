@@ -89,6 +89,31 @@ segment, a body field). **Never go look something up specifically to
 answer "what resourceId is this" — if you're doing that, the ID was
 already available before you started looking.**
 
+## A real bug this exact pattern caused, and how to avoid repeating it
+
+`requireAccess()`'s single `resourceId` parameter passes the *same* value
+to both gates. That's only correct when `resourceId` is a **framework
+name** (`'iso27001'`, `'gdpr'`) — because that's the only kind of value
+`hasFeature()` understands (it checks `(orgId, product, feature)`, and
+`feature` means a framework/module name, never a specific document's own
+ID). Passing a document's or vendor's own ID as `resourceId` will make
+`hasFeature()` fail every time — there's no entitlement row with a
+document ID as its `feature`. This was caught and fixed in `export`'s
+route during this exact pass — it *did* need per-document PBAC checking,
+but the entitlement gate stayed coarse (`'access'`), called separately:
+
+```ts
+const entitled = await hasFeature(orgId, 'grc', 'access').catch(() => false)
+if (!entitled) return NextResponse.json({ error: '...' }, { status: 403 })
+const authorized = await can(claims.sub, orgId, 'grc', 'read', 'document', documentId)
+if (!authorized) return NextResponse.json({ error: '...' }, { status: 403 })
+```
+
+Rule of thumb: if the value you'd pass as `resourceId` is a framework name,
+`requireAccess()` is fine as one call. If it's any other kind of specific
+resource ID (a document, vendor, or exercise's own `_id`), call
+`hasFeature()` and `can()` separately, exactly as above.
+
 ## When to skip this entirely
 
 Not every route needs it. `compliance/frameworks` (the static catalogue of
@@ -119,13 +144,18 @@ orgs/route.ts` now looks up real orgs). If you ever see a route accepting
 an org identifier as raw text input rather than a lookup against a real,
 already-created org, that's the same bug recurring.
 
-## GRC-specific: routes still needing this treatment (as of this pass)
+## GRC-specific: sweep status
 
-Not yet covered: `compliance/audit-package`, `compliance/context`,
-`compliance/generate`, `compliance/tabletop`, `templates`,
-`policies/delegate`, `sign`, `export`, `vendor-token/*`, `vendor/register`.
-Same pattern, same helper, same two gates — this is a known, remaining gap,
-not an oversight to rediscover.
+As of this pass, every route serving org-scoped data has both gates.
+Deliberately excluded: `compliance/frameworks` (static catalogue, explained
+above), and `vendor-token/[token]`, `vendor-token/[token]/submit`,
+`vendor/register` (no session/orgId at all — purely token-based vendor
+access, where the token itself, created via `grantVendorToken()`, already
+is the authorization).
+
+If a new route is added later and doesn't fit either of those exclusion
+reasons, it needs `requireAccess()` (or the separated `hasFeature()`/`can()`
+calls, per the caveat above) — same as everything else in this pass.
 
 ## The other, separate entitlement store — don't confuse them
 
