@@ -11,6 +11,7 @@ import { createHmac } from 'crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { getSessionFromReq } from '@/lib/session'
 import { can, grantVendorToken } from '@prvis/pbac'
+import { hasFeature } from '@prvis/entitlements'
 import { getUserCollection } from '@prvis/db'
 
 export async function POST(req: NextRequest) {
@@ -19,6 +20,10 @@ export async function POST(req: NextRequest) {
 
   const { userId, orgId, activeOrgId, region } = session as any
   const effectiveOrgId = activeOrgId || orgId
+  if (!orgId) return NextResponse.json({ error: 'No org context' }, { status: 400 })
+
+  const entitled = await hasFeature(orgId, 'grc', 'access').catch(() => false)
+  if (!entitled) return NextResponse.json({ error: 'Org not entitled to grc' }, { status: 403 })
 
   // Must have write access to questionnaires in this org
   const allowed = await can(userId, orgId, 'grc', 'write', 'questionnaire')

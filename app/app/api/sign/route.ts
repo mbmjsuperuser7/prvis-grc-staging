@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSessionFromReq } from '@/lib/session'
 import { can } from '@prvis/pbac'
+import { hasFeature } from '@prvis/entitlements'
 import { getUserCollection } from '@prvis/db'
 import { signDocument, getSignatureAudit } from '@/lib/signing'
 
@@ -10,6 +11,9 @@ export async function POST(req: NextRequest) {
   const { sub: userId, organization, activeOrgId, region, email, name } = session as any
   const orgId = organization?.id || activeOrgId
   const effectiveOrgId = orgId
+  if (!orgId) return NextResponse.json({ error: 'No org context' }, { status: 400 })
+  const entitled = await hasFeature(orgId, 'grc', 'access').catch(() => false)
+  if (!entitled) return NextResponse.json({ error: 'Org not entitled to grc' }, { status: 403 })
   const { documentId } = await req.json()
   const allowed = await can(userId, orgId, 'grc', 'sign', 'document', documentId)
   if (!allowed) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })

@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getSessionClaims } from '@/lib/session'
 import { getUserCollection, getIdentityCollection } from '@prvis/db'
 import { getOrgRegion } from '@/lib/org-region'
+import { requireAccess } from '@prvis/pbac'
 
 export async function GET(req: NextRequest) {
   const claims = await getSessionClaims(req)
@@ -13,6 +14,11 @@ export async function GET(req: NextRequest) {
   // SECURITY FIX: was `searchParams.get('orgId') || claims.activeOrgId || ...` -- let any
   // authenticated user read another org's audit package by supplying its orgId in the query.
   const orgId       = claims.activeOrgId || claims.organization?.id
+  if (!orgId) return NextResponse.json({ error: 'No org context' }, { status: 400 })
+
+  const gate = await requireAccess(claims, 'grc', 'read', 'document', frameworkId)
+  if (!gate.ok) return NextResponse.json({ error: gate.error }, { status: gate.status })
+
   const region      = await getOrgRegion(orgId)  // FIXED: was the logged-in user's own region
 
   // Load org info

@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getSessionClaims } from '@/lib/session'
 import { getUserCollection, getIdentityCollection } from '@prvis/db'
 import { getOrgRegion } from '@/lib/org-region'
+import { requireAccess } from '@prvis/pbac'
 
 const SCENARIO_TYPES = [
   { id:'ransomware',          label:'Ransomware attack on production' },
@@ -20,6 +21,11 @@ export async function GET(req: NextRequest) {
   const claims = await getSessionClaims(req)
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
   const orgId  = claims.activeOrgId || claims.organization?.id
+  if (!orgId) return NextResponse.json({ error: 'No org context' }, { status: 400 })
+
+  const gate = await requireAccess(claims, 'grc', 'read', 'document')
+  if (!gate.ok) return NextResponse.json({ error: gate.error }, { status: gate.status })
+
   const col    = await getUserCollection(await getOrgRegion(orgId), 'tabletop_exercises')  // FIXED: was claims.region
   const exercises = await col.find({ orgId }).sort({ createdAt:-1 }).limit(20).toArray()
   return NextResponse.json({ exercises, scenarioTypes: SCENARIO_TYPES })
@@ -31,8 +37,12 @@ export async function POST(req: NextRequest) {
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
 
   const orgId  = claims.activeOrgId || claims.organization?.id
+  if (!orgId) return NextResponse.json({ error: 'No org context' }, { status: 400 })
   const region = await getOrgRegion(orgId)  // FIXED: was the logged-in user's own region
   const { scenarioType, frameworkId } = await req.json()
+
+  const gate = await requireAccess(claims, 'grc', 'write', 'document', frameworkId || undefined)
+  if (!gate.ok) return NextResponse.json({ error: gate.error }, { status: gate.status })
 
   // Load org context
   const ctxCol  = await getUserCollection(region, 'org_context')

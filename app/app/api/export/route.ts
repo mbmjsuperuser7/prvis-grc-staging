@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getSessionClaims } from '@/lib/session'
 import { getUserCollection } from '@prvis/db'
 import { getOrgRegion } from '@/lib/org-region'
+import { hasFeature } from '@prvis/entitlements'
+import { can } from '@prvis/pbac'
 import { getSignatureAudit, generateAuditPage } from '@/lib/signing'
 
 export async function GET(req: NextRequest) {
@@ -9,9 +11,20 @@ export async function GET(req: NextRequest) {
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
 
   const orgId  = claims.organization?.id || claims.activeOrgId || claims.orgId
-  const region = await getOrgRegion(orgId)  // FIXED: was the logged-in user's own region
   const id     = req.nextUrl.searchParams.get('id')
+  if (!orgId) return NextResponse.json({ error: 'No org context' }, { status: 400 })
   if (!id) return NextResponse.json({ error: 'id required' }, { status: 400 })
+
+  // NOTE: requireAccess()'s single resourceId param assumes it's valid for
+  // BOTH gates -- that only holds when resourceId is a framework name
+  // ('iso27001'), not a document ID like this one. hasFeature() has no
+  // concept of a specific document; called separately here for that reason.
+  const entitled = await hasFeature(orgId, 'grc', 'access').catch(() => false)
+  if (!entitled) return NextResponse.json({ error: 'Org not entitled to grc' }, { status: 403 })
+  const authorized = await can(claims.sub, orgId, 'grc', 'read', 'document', id)
+  if (!authorized) return NextResponse.json({ error: 'Not authorized for this document' }, { status: 403 })
+
+  const region = await getOrgRegion(orgId)  // FIXED: was the logged-in user's own region
 
   const col = await getUserCollection(region, 'documents')
   const doc = await col.findOne({ _id: id, orgId })

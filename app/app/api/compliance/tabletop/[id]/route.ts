@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getSessionClaims } from '@/lib/session'
 import { getUserCollection } from '@prvis/db'
 import { getOrgRegion } from '@/lib/org-region'
+import { requireAccess } from '@prvis/pbac'
 import { ObjectId } from 'mongodb'
 
 // PATCH /api/compliance/tabletop/[id]
@@ -13,6 +14,11 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   if (!claims) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
 
   const orgId  = claims.activeOrgId || claims.organization?.id
+  if (!orgId) return NextResponse.json({ error: 'No org context' }, { status: 400 })
+
+  const gate = await requireAccess(claims, 'grc', 'write', 'document')
+  if (!gate.ok) return NextResponse.json({ error: gate.error }, { status: gate.status })
+
   const region = await getOrgRegion(orgId)  // FIXED: was the logged-in user's own region
   const { decisions, action, gaps } = await req.json()
 

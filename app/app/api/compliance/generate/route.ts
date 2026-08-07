@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getSessionClaims } from '@/lib/session'
 import { getUserCollection, getIdentityCollection } from '@prvis/db'
 import { getOrgRegion } from '@/lib/org-region'
+import { requireAccess } from '@prvis/pbac'
 
 type GenerationType =
   | 'risk_assessment'
@@ -292,6 +293,9 @@ export async function POST(req: NextRequest) {
 
   if (!orgId || !generationType)
     return NextResponse.json({ error: 'orgId and generationType required' }, { status: 400 })
+
+  const gate = await requireAccess(claims, 'grc', 'write', 'document', frameworkId || undefined)
+  if (!gate.ok) return NextResponse.json({ error: gate.error }, { status: gate.status })
 
   // Load org context
   const orgs  = await getIdentityCollection('orgs')

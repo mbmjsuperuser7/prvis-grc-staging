@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getSessionClaims } from '@/lib/session'
 import { getUserCollection } from '@prvis/db'
 import { getOrgRegion } from '@/lib/org-region'
+import { requireAccess } from '@prvis/pbac'
 
 // GET — org GRC context
 export async function GET(req: NextRequest) {
@@ -12,6 +13,11 @@ export async function GET(req: NextRequest) {
   // SECURITY FIX: was `searchParams.get('orgId') || claims.activeOrgId` -- let any
   // authenticated user read another org's GRC context.
   const orgId = claims.activeOrgId
+  if (!orgId) return NextResponse.json({ error: 'No org context' }, { status: 400 })
+
+  const gate = await requireAccess(claims, 'grc', 'read', 'document')
+  if (!gate.ok) return NextResponse.json({ error: gate.error }, { status: gate.status })
+
   const col   = await getUserCollection(await getOrgRegion(orgId), 'org_context')
   const ctx   = await col.findOne({ orgId }) || { orgId, complete: false }
   return NextResponse.json({ context: ctx })

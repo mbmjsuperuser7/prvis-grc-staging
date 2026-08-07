@@ -7,12 +7,17 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSessionFromReq } from '@/lib/session'
 import { delegatePolicy, can } from '@prvis/pbac'
+import { hasFeature } from '@prvis/entitlements'
 
 export async function POST(req: NextRequest) {
   const session = await getSessionFromReq(req)
   if (!session) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
 
   const { userId, orgId } = session as any
+  if (!orgId) return NextResponse.json({ error: 'No org context' }, { status: 400 })
+
+  const entitled = await hasFeature(orgId, 'grc', 'access').catch(() => false)
+  if (!entitled) return NextResponse.json({ error: 'Org not entitled to grc' }, { status: 403 })
 
   const {
     sourcePolicyId,   // the policy being delegated
