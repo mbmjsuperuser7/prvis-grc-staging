@@ -134,15 +134,38 @@ If you build a new place that grants/revokes something, you must also wire
 the actual propagation — check that the collection something else reads
 from is the one you're writing to, not a parallel record of your own.
 
-## The org ID — one real identifier, not three candidates
+## The org ID and tenant ID — how they're actually generated
 
-`orgId` should always be the real Keycloak Organization UUID (`kcOrgId` in
-the `orgs` collection), never a typed company name, never a domain string
-used as if it were an ID. `grant`'s own form used to accept free-text
-"Org ID (name)" — this was wrong, and has been fixed (`apps/grant/app/api/
-orgs/route.ts` now looks up real orgs). If you ever see a route accepting
-an org identifier as raw text input rather than a lookup against a real,
-already-created org, that's the same bug recurring.
+**Correction, stated directly**: an earlier version of this document said
+`orgId` should be a Keycloak Organization UUID. That was wrong — introduced
+without checking it against the original, already-established spec, and
+has since been reverted. Do not build anything assuming KC Organizations
+are involved in `orgId`/`tenantId` generation. They are not.
+
+**The actual, correct mechanism**: `grant` derives both `orgId` and
+`tenantId` deterministically from the customer's **full legal name**
+(including jurisdiction suffix — "Acme Pvt Ltd", not just "Acme") via
+SHA-256 with two different salts — see `packages/entitlements/org-id.ts`
+(`deriveOrgId`, `deriveTenantId`, `deriveBoth`). 10 digits each, matching
+`UUiD`'s own fixed-digit-length convention. Different salts for org vs.
+tenant guarantee the two values are always distinct from each other, even
+though both derive from the same input name.
+
+Using the *full* legal name (not just a brand name) is deliberate — it
+naturally disambiguates the common real-world case of the same brand
+existing as separate legal entities in different jurisdictions ("Acme Pvt
+Ltd" in India vs. "Acme Inc" in the US), since their actual legal names
+differ even when their brand doesn't.
+
+**Real, acknowledged limitation, not hidden**: two entities that happen to
+share an *identical* full legal name (rare, but possible) would derive to
+the same numbers. `grant`'s POST handler checks for this explicitly at
+creation time and rejects with a clear error rather than silently
+proceeding — this needs manual resolution, not an automatic override.
+
+Never accept a typed `orgId`/`tenantId` directly from a form — only the
+company's legal name should ever be manually entered; both IDs are always
+derived, never typed.
 
 ## GRC-specific: sweep status
 
