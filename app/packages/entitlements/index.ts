@@ -106,3 +106,5 @@ export const FEATURES = {
     multi_user:           { label: 'Multi-user collaboration',          free: false },
   }
 } as const
+
+export { deriveOrgId, deriveTenantId, deriveBoth } from './org-id'
