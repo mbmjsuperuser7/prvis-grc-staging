@@ -28,13 +28,18 @@
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "@aws-sdk/s3-request-presigner": "^3.1066.0",
-    "@prvis/kc-multi-region": "file:./packages/kc-multi-region"
+    "@prvis/kc-multi-region": "file:./packages/kc-multi-region",
+    "lucide-react": "^0.400.0",
+    "radix-ui": "^1.1.1",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^2.5.2"
   },
   "devDependencies": {
     "@cloudflare/next-on-pages": "1.13.2",
     "@types/node": "20.12.7",
     "@types/react": "18.3.1",
     "typescript": "5.4.5",
-    "wrangler": "3.57.2"
+    "wrangler": "3.7.2"
   }
 }
