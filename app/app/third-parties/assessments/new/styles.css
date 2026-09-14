@@ -1,0 +1,534 @@
+.assignment-content {
+  max-width: 1000px;
+  padding-top: 24px;
+  padding-bottom: 52px;
+}
+.assignment-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+.assignment-heading p {
+  margin: 0 0 6px;
+  color: var(--cyan);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+.assignment-heading h1 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.2;
+}
+.assignment-heading span {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.assignment-heading > a {
+  color: var(--muted);
+  font-size: 11px;
+  text-decoration: none;
+}
+.assignment-steps {
+  margin: 18px 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  list-style: none;
+  overflow: hidden;
+}
+.assignment-steps li {
+  min-height: 48px;
+  padding: 8px 10px;
+  border-right: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted-2);
+  font-size: 10px;
+}
+.assignment-steps li:last-child {
+  border: 0;
+}
+.assignment-steps i {
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+  font-style: normal;
+}
+.assignment-steps .complete i {
+  border-color: rgba(94, 234, 212, 0.35);
+  color: var(--mint);
+}
+.assignment-steps .active {
+  color: var(--text);
+  box-shadow: inset 0 -2px var(--cyan);
+}
+.assignment-steps .active i {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+.assignment-section {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+  overflow: hidden;
+}
+.assignment-section > header {
+  min-height: 58px;
+  padding: 11px 13px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+.assignment-section h2 {
+  margin: 0;
+  font-size: 14px;
+}
+.assignment-section header p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+}
+.policy-badge {
+  padding: 5px 7px;
+  border: 1px solid rgba(94, 234, 212, 0.22);
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--mint);
+  font-size: 9px;
+  white-space: nowrap;
+}
+.contact-list > div {
+  min-height: 48px;
+  padding: 7px 13px;
+  border-top: 1px solid rgba(255, 255, 255, 0.045);
+  display: grid;
+  grid-template-columns: 26px 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+.contact-list > div:first-child {
+  border: 0;
+}
+.contact-avatar {
+  width: 25px;
+  height: 25px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--cyan);
+  font-size: 8px;
+}
+.contact-list p,
+.contact-list strong,
+.contact-list small {
+  margin: 0;
+  display: block;
+}
+.contact-list strong {
+  font-size: 10px;
+}
+.contact-list small {
+  margin-top: 3px;
+  color: var(--muted-2);
+  font-size: 9px;
+}
+.contact-state {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 9px;
+}
+.authority-options {
+  padding: 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.authority-options button {
+  min-height: 78px;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #0c0f11;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--text);
+  text-align: left;
+}
+.authority-options button.selected {
+  border-color: rgba(42, 201, 230, 0.55);
+  background: rgba(42, 201, 230, 0.035);
+}
+.authority-options strong,
+.authority-options small {
+  display: block;
+}
+.authority-options strong {
+  font-size: 11px;
+}
+.authority-options small {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.45;
+}
+.authority-options svg {
+  flex: none;
+  color: var(--cyan);
+}
+.role-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.role-grid > div {
+  padding: 12px;
+}
+.role-grid > div + div {
+  border-left: 1px solid var(--line);
+}
+.role-grid > div > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.role-grid > div > header strong {
+  font-size: 11px;
+}
+.role-grid > div > header span {
+  color: var(--amber);
+  font-size: 8px;
+}
+.field-guidance {
+  min-height: 40px;
+  margin: 6px 0 9px;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.45;
+}
+.role-grid label {
+  min-height: 42px;
+  padding: 6px 7px;
+  border-top: 1px solid rgba(255, 255, 255, 0.045);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.role-grid input {
+  accent-color: var(--cyan);
+}
+.role-grid label strong,
+.role-grid label small {
+  display: block;
+}
+.role-grid label strong {
+  font-size: 10px;
+}
+.role-grid label small {
+  margin-top: 3px;
+  color: var(--muted-2);
+  font-size: 8px;
+}
+.exception-record {
+  margin: 0 12px 12px;
+  padding: 11px;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  border-radius: 6px;
+  background: rgba(245, 158, 11, 0.035);
+}
+.exception-record > header {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+.exception-record > header svg {
+  flex: none;
+  color: var(--amber);
+}
+.exception-record > header strong,
+.exception-record > header span {
+  display: block;
+}
+.exception-record > header strong {
+  font-size: 10px;
+}
+.exception-record > header span {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 9px;
+}
+.exception-record label {
+  margin-top: 10px;
+  display: block;
+  color: var(--muted);
+  font-size: 9px;
+}
+.exception-record textarea {
+  width: 100%;
+  min-height: 68px;
+  margin-top: 5px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #090b0c;
+  color: var(--text);
+  font: inherit;
+  line-height: 1.4;
+  resize: vertical;
+}
+.exception-record > p {
+  margin: 6px 0 0;
+  color: var(--muted-2);
+  font-size: 8px;
+  line-height: 1.4;
+}
+.vendor-gate {
+  padding: 13px;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+.vendor-gate > svg {
+  flex: none;
+  color: var(--cyan);
+}
+.vendor-gate h2 {
+  margin: 0 0 5px;
+}
+.vendor-gate p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+.field-error,
+.form-error {
+  color: var(--red);
+  font-size: 9px;
+  font-style: normal;
+}
+.field-error {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.form-error {
+  margin-top: 10px;
+  padding: 8px;
+  border: 1px solid rgba(251, 113, 133, 0.25);
+  border-radius: 5px;
+  background: var(--red-soft);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.assignment-actions {
+  min-height: 54px;
+  margin-top: 14px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.assignment-actions > span {
+  color: var(--muted-2);
+  font-size: 9px;
+}
+.assignment-actions > span.saved {
+  color: var(--mint);
+}
+.assignment-actions > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.assignment-actions a,
+.assignment-actions button {
+  height: 29px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 9px;
+  text-decoration: none;
+}
+.assignment-actions button {
+  color: var(--text);
+}
+.assignment-actions .next-button {
+  border-color: var(--cyan);
+  background: var(--cyan);
+  color: #041013;
+}
+.assignment-actions button:disabled {
+  opacity: 0.35;
+}
+.assignment-context .context-top > span {
+  color: var(--muted-2);
+  font-size: 9px;
+}
+.assignment-context .context-body section p {
+  line-height: 1.55;
+}
+.tp-primary {
+  text-decoration: none;
+}
+.add-contact {
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--panel-2);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--cyan);
+  font-size: 9px;
+}
+.contact-policy {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.contact-policy p {
+  margin: 0;
+  color: var(--muted-2);
+  font-size: 8px;
+}
+.contact-editor {
+  overflow-x: auto;
+}
+.contact-editor > header,
+.contact-editor > div {
+  min-width: 760px;
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr 100px;
+  gap: 8px;
+  align-items: center;
+}
+.contact-editor > header {
+  height: 29px;
+  padding: 0 12px;
+  background: #0b0d0e;
+  color: var(--muted-2);
+  font-size: 8px;
+  text-transform: uppercase;
+}
+.contact-editor > div {
+  min-height: 76px;
+  padding: 7px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.045);
+}
+.contact-editor > div:first-of-type {
+  border-top: 0;
+}
+.contact-editor label > span {
+  display: none;
+}
+.contact-editor input {
+  width: 100%;
+  height: 29px;
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #090b0c;
+  color: var(--text);
+  font-size: 9px;
+}
+.contact-editor label small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted-2);
+  font-size: 7px;
+  line-height: 1.35;
+}
+.contact-state {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 8px;
+}
+.contact-editor textarea {
+  width: 100%;
+  height: 52px;
+  margin-top: 5px;
+  padding: 6px;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 5px;
+  background: #090b0c;
+  color: var(--text);
+  font-size: 8px;
+  line-height: 1.35;
+  resize: vertical;
+}
+.contact-editor > div.personal-email {
+  min-height: 130px;
+  background: rgba(245, 158, 11, 0.025);
+}
+.contact-error {
+  margin: 0;
+  padding: 8px 12px;
+  border-top: 1px solid rgba(251, 113, 133, 0.2);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--red);
+  font-size: 8px;
+  font-style: normal;
+}
+@media (max-width: 900px) {
+  .assignment-steps {
+    grid-template-columns: 1fr 1fr;
+  }
+  .assignment-steps li:nth-child(2) {
+    border-right: 0;
+  }
+  .assignment-steps li:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--line);
+  }
+  .authority-options,
+  .role-grid {
+    grid-template-columns: 1fr;
+  }
+  .role-grid > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .assignment-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .assignment-actions > div {
+    flex-wrap: wrap;
+  }
+}

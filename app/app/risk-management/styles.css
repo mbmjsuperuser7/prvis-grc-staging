@@ -1,0 +1,528 @@
+.risk-management-content {
+  max-width: 1120px;
+  padding-top: 24px;
+  padding-bottom: 48px;
+}
+.risk-page-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.risk-page-title h1 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.2;
+}
+.risk-page-title p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.risk-page-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.risk-page-actions > button,
+.risk-page-actions > a,
+.risk-page-actions .add-risk {
+  height: 31px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--panel);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #d6e0e5;
+  font-size: 11px;
+  text-decoration: none;
+}
+.risk-page-actions .add-risk {
+  border-color: var(--cyan);
+  background: var(--cyan);
+  color: #031114;
+}
+.add-risk-wrap {
+  position: relative;
+}
+.add-risk-menu {
+  position: absolute;
+  z-index: 20;
+  top: 36px;
+  right: 0;
+  width: 230px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #111416;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42);
+}
+.add-risk-menu button,
+.add-risk-menu a {
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  display: grid;
+  grid-template-columns: 19px 1fr;
+  gap: 7px;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+.add-risk-menu button:hover,
+.add-risk-menu a:hover {
+  background: var(--panel-3);
+}
+.add-risk-menu svg {
+  color: var(--muted);
+}
+.add-risk-menu strong,
+.add-risk-menu small {
+  display: block;
+}
+.add-risk-menu strong {
+  font-size: 10px;
+}
+.add-risk-menu small {
+  margin-top: 3px;
+  color: var(--muted-2);
+  font-size: 9px;
+}
+.risk-subnav {
+  margin-top: 16px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  gap: 22px;
+}
+.risk-subnav a {
+  height: 35px;
+  border-bottom: 2px solid transparent;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 11px;
+  text-decoration: none;
+}
+.risk-subnav a.active {
+  border-color: var(--cyan);
+  color: #edf4f7;
+}
+.risk-portfolio {
+  height: 58px;
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+  display: grid;
+  grid-template-columns: repeat(4, 120px) 1fr;
+  overflow: hidden;
+}
+.risk-portfolio > div {
+  padding: 8px 11px;
+  border-right: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+.risk-portfolio > div:last-child {
+  border-right: 0;
+}
+.risk-portfolio > div > span:not(.risk-band-bar span) {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.risk-portfolio small {
+  font-size: 9px;
+}
+.risk-portfolio strong {
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1;
+}
+.risk-portfolio .summary-alert svg,
+.risk-portfolio .summary-alert strong {
+  color: var(--amber);
+}
+.risk-band-bar {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: center;
+  flex-direction: column;
+  gap: 6px !important;
+}
+.risk-band-bar > span {
+  width: 100%;
+  height: 5px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.06);
+  display: flex;
+  overflow: hidden;
+}
+.risk-band-bar i {
+  height: 100%;
+}
+.risk-band-bar i.severe {
+  background: #e6677d;
+}
+.risk-band-bar i.high {
+  background: #f0a43c;
+}
+.risk-band-bar i.moderate {
+  background: #e4cc59;
+}
+.risk-band-bar small {
+  color: var(--muted-2);
+  font-size: 11px;
+}
+.risk-band-bar small b {
+  color: #d8e2e7;
+  font-weight: 600;
+}
+.risk-register-table {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+  overflow: hidden;
+}
+.risk-register-table > header {
+  min-height: 57px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.risk-register-table h2 {
+  margin: 0;
+  font-size: 14px;
+}
+.risk-register-table header p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+}
+.risk-register-table > header > button {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--panel-2);
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.risk-management-app .entity-row {
+  min-height: 54px;
+}
+.risk-name strong,
+.risk-name small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.risk-name strong {
+  color: #e0e8ec;
+  font-size: 11px;
+}
+.risk-name small {
+  margin-top: 4px;
+  color: var(--muted-2);
+  font-size: 9px;
+}
+.risk-register-name,
+.risk-owner {
+  color: var(--muted);
+  font-size: 10px;
+}
+.risk-level {
+  display: grid;
+  grid-template-columns: 8px 1fr;
+  align-items: center;
+  column-gap: 5px;
+  font-size: 10px;
+}
+.risk-level i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.risk-level small {
+  grid-column: 2;
+  color: var(--muted-2);
+  font-size: 8px;
+}
+.risk-level.low {
+  color: var(--mint);
+}
+.risk-level.low i {
+  background: var(--mint);
+}
+.risk-level.moderate {
+  color: #e4cc59;
+}
+.risk-level.moderate i {
+  background: #e4cc59;
+}
+.risk-level.high {
+  color: var(--amber);
+}
+.risk-level.high i {
+  background: var(--amber);
+}
+.risk-level.severe {
+  color: var(--red);
+}
+.risk-level.severe i {
+  background: var(--red);
+}
+.register-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 9px;
+  white-space: nowrap;
+}
+.register-status i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.register-status.treatment-in-progress,
+.register-status.awaiting-approval {
+  color: var(--amber);
+}
+.register-status.treatment-in-progress i,
+.register-status.awaiting-approval i {
+  background: var(--amber);
+}
+.register-status.monitoring {
+  color: var(--mint);
+}
+.register-status.monitoring i {
+  background: var(--mint);
+}
+.register-status.review-overdue {
+  color: var(--red);
+}
+.register-status.review-overdue i {
+  background: var(--red);
+}
+.review-overdue {
+  color: var(--red);
+  font-size: 10px;
+}
+.risk-standards {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.risk-standards i,
+.risk-standards em {
+  padding: 3px 4px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel-2);
+  color: var(--muted);
+  font-size: 8px;
+  font-style: normal;
+  white-space: nowrap;
+}
+.risk-standards em {
+  color: var(--cyan);
+}
+.pane-risk-scores {
+  margin-top: 7px;
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  display: grid;
+  grid-template-columns: 1fr 18px 1fr;
+  align-items: center;
+}
+.pane-risk-scores > svg {
+  color: var(--muted-2);
+}
+.pane-risk-scores div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.pane-risk-scores span,
+.pane-risk-scores small {
+  color: var(--muted-2);
+  font-size: 8px;
+}
+.pane-risk-scores strong {
+  font-size: 11px;
+}
+.pane-risk-scores strong.high,
+.pane-risk-scores strong.severe {
+  color: var(--amber);
+}
+.pane-risk-scores strong.moderate {
+  color: #e4cc59;
+}
+.pane-risk-scores strong.low {
+  color: var(--mint);
+}
+.risk-pane-meta {
+  margin: 7px 0 0;
+}
+.risk-pane-meta div {
+  padding: 4px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.risk-pane-meta dt,
+.risk-pane-meta dd {
+  font-size: 9px;
+}
+.risk-pane-meta dt {
+  color: var(--muted-2);
+}
+.risk-pane-meta dd {
+  margin: 0;
+  color: var(--muted);
+}
+.risk-pane-links {
+  display: grid;
+  gap: 5px;
+}
+.risk-pane-links a {
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: #cbd5db;
+  font-size: 9px;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.risk-pane-links svg {
+  flex: none;
+  color: var(--cyan);
+}
+.risk-measures {
+  display: grid;
+  gap: 6px;
+}
+.risk-measures div {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 9px;
+}
+.risk-measures i {
+  width: 15px;
+  height: 15px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--muted-2);
+  font-size: 7px;
+  font-style: normal;
+}
+.risk-measures i.complete {
+  border-color: rgba(94, 234, 212, 0.35);
+  color: var(--mint);
+}
+.risk-evidence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.risk-evidence span {
+  padding: 4px 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 8px;
+}
+.risk-register-context .context-top > span:last-child {
+  color: var(--muted-2);
+  font-size: 9px;
+}
+.risk-register-context .context-footer {
+  gap: 6px;
+}
+.risk-register-context .context-footer > * {
+  flex: 1;
+  justify-content: center;
+}
+.risk-register-context .context-footer a {
+  text-decoration: none;
+}
+.status-pill.treatment-in-progress,
+.status-pill.awaiting-approval {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+.status-pill.monitoring {
+  background: var(--mint-soft);
+  color: var(--mint);
+}
+.status-pill.review-overdue {
+  background: rgba(251, 113, 133, 0.09);
+  color: var(--red);
+}
+@media (max-width: 1260px) {
+  .risk-portfolio {
+    grid-template-columns: repeat(4, 105px) 1fr;
+  }
+  .risk-subnav {
+    gap: 16px;
+  }
+}
+@media (max-width: 900px) {
+  .risk-page-title {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .risk-page-actions {
+    width: 100%;
+  }
+  .risk-portfolio {
+    height: auto;
+    grid-template-columns: 1fr 1fr;
+  }
+  .risk-portfolio > div:nth-child(2) {
+    border-right: 0;
+  }
+  .risk-portfolio > div:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--line);
+  }
+  .risk-band-bar {
+    grid-column: 1/-1;
+  }
+  .risk-register-table {
+    overflow-x: auto;
+  }
+  .risk-register-table > header {
+    min-width: 0;
+  }
+  .risk-register-table .entity-list {
+    min-width: 760px;
+  }
+  .risk-subnav {
+    overflow-x: auto;
+  }
+  .risk-subnav a {
+    white-space: nowrap;
+  }
+}
