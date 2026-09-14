@@ -15,6 +15,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Needed to build linux/arm64 on an amd64 GitHub runner -- without this,
+      # buildx can only target the runner's own architecture (amd64), which is
+      # exactly why the image published so far only ever ran on amd64 hosts
+      # and hard-crashed (exec format error) on the actual arm64 production host.
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v3
         with:
@@ -22,11 +32,12 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and push
+      - name: Build and push (multi-arch)
         uses: docker/build-push-action@v5
         with:
           context: .
           push: true
+          platforms: linux/amd64,linux/arm64
           tags: |
             ghcr.io/mbmjsuperuser7/prvis-grc:latest
             ghcr.io/mbmjsuperuser7/prvis-grc:${{ github.sha }}
