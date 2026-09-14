@@ -126,17 +126,38 @@ export default function ControlLibraryPage(){
   const GRUNDSCHUTZ_MODULES=grundschutzStats?.modules??0;
   const GRUNDSCHUTZ_REQUIREMENTS=grundschutzStats?.requirements??0;
   const GRUNDSCHUTZ_MAPPINGS=grundschutzStats?.mappings??0;
-  const [rows,setRows]=useState(initialControls);
+  const [rows,setRows]=useState<Control[]>(initialControls);
   const [selectedId,setSelectedId]=useState(initialControls[0].id);
   const [editor,setEditor]=useState<Control|null>(null);
   const [isNew,setIsNew]=useState(false);
   const [requirementFramework,setRequirementFramework]=useState<RequirementFramework>("soc2");
   useEffect(()=>{const params=new URLSearchParams(window.location.search);const queryFramework=params.get("framework");const route=window.location.pathname.split("/").filter(Boolean).at(-1)??"";const routeFramework=routeFrameworks[route];queueMicrotask(()=>{if(routeFramework||params.get("tab")==="requirements")setTab("requirements");if(routeFramework)setRequirementFramework(routeFramework);else if(["soc2","nist","gdpr","iso","nis2","hipaa","hitrust","cis","iec62443","grundschutz","cra","vda","iso27019"].includes(queryFramework??""))setRequirementFramework(queryFramework as RequirementFramework)})},[]);
-  useEffect(()=>{const saved=localStorage.getItem("prvis-control-library-v04")??localStorage.getItem("prvis-control-library-v03")??localStorage.getItem("prvis-control-library-v02");if(saved){try{const parsed:Control[]=JSON.parse(saved);const migrated=parsed.map(row=>({...row,tasks:row.tasks?.length?row.tasks:taskTemplates(row.id,row.name)}));const merged=[...migrated,...initialControls.filter(seed=>!migrated.some(row=>row.id===seed.id))];queueMicrotask(()=>setRows(merged))}catch{}}},[]);
+  useEffect(()=>{
+    fetch("/api/admin/ccl/controls").then(r=>r.ok?r.json():{controls:[]}).then(data=>{
+      const loaded=(data.controls||[]).map((c:any)=>({...c,id:c.id??c._id,tasks:c.tasks?.length?c.tasks:taskTemplates(c.id??c._id,c.name)}));
+      if(loaded.length)queueMicrotask(()=>setRows(loaded));
+    }).catch(()=>{});
+  },[]);
   const selected=rows.find(r=>r.id===selectedId)??rows[0];
-  const persist=(updated:Control[])=>{setRows(updated);localStorage.setItem("prvis-control-library-v04",JSON.stringify(updated))};
-  const saveEditor=()=>{if(!editor)return;const updated=isNew?[editor,...rows]:rows.map(row=>row.id===editor.id?editor:row);persist(updated);setSelectedId(editor.id);setEditor(null);setIsNew(false)};
-  const removeControl=(control:Control)=>{if(control.lifecycle==="Released"){const retired={...control,lifecycle:"Retired" as Lifecycle};persist(rows.map(row=>row.id===control.id?retired:row));setSelectedId(control.id)}else{const updated=rows.filter(row=>row.id!==control.id);persist(updated);setSelectedId(updated[0]?.id??"")}setEditor(null);setIsNew(false)};
+  const persist=(updated:Control[])=>{setRows(updated)};
+  const saveEditor=()=>{
+    if(!editor)return;
+    const updated=isNew?[editor,...rows]:rows.map(row=>row.id===editor.id?editor:row);
+    persist(updated);setSelectedId(editor.id);setEditor(null);setIsNew(false);
+    fetch("/api/admin/ccl/controls",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(editor)}).catch(()=>{});
+  };
+  const removeControl=(control:Control)=>{
+    if(control.lifecycle==="Released"){
+      const retired={...control,lifecycle:"Retired" as Lifecycle};
+      persist(rows.map(row=>row.id===control.id?retired:row));setSelectedId(control.id);
+      fetch("/api/admin/ccl/controls",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(retired)}).catch(()=>{});
+    }else{
+      const updated=rows.filter(row=>row.id!==control.id);
+      persist(updated);setSelectedId(updated[0]?.id??"");
+      fetch(`/api/admin/ccl/controls?id=${encodeURIComponent(control.id)}`,{method:"DELETE"}).catch(()=>{});
+    }
+    setEditor(null);setIsNew(false);
+  };
   const addControl=()=>{setIsNew(true);const id=`CC-NEW-${String(rows.length+1).padStart(3,"0")}`;setEditor({id,name:"",area:"Governance",nature:"Administrative",outcome:"",frameworks:["ISO 27001"],reuse:"Unique",lifecycle:"Draft",version:"1.0",source:"PRVIS authored",guidance:"",tasks:taskTemplates(id,"this control")})};
   return <div className="prvis-app library-app">
     <aside className="prvis-sidebar library-sidebar"><div className="prvis-brand"><span className="prvis-mark"><ShieldCheck size={18}/></span><strong>PRVIS</strong></div><button className="org-switch" type="button"><span>PA</span><div><strong>PRVIS Administration</strong><small>Internal workspace</small></div><ChevronDown size={15}/></button><nav aria-label="Administration"><p>Platform</p>{[["Overview",Database],["Customers",UsersRound],["Control library",Library],["Releases",FileCheck2],["Licences",KeyRound],["Imports",Upload],["Audit log",BookOpen]].map(([label,Icon])=><a className={label==="Control library"?"active":""} href={label==="Control library"?"./control-library.html":"#"} key={label as string}><Icon size={15}/><span>{label as string}</span></a>)}</nav><div className="side-bottom"><a href="#"><Settings size={16}/>Administration settings</a><div className="signed-user"><span>VS</span><div><strong>Vikas Sinha</strong><small>PRVIS administrator</small></div><ChevronDown size={14}/></div></div></aside>

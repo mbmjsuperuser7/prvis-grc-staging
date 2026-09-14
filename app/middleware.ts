@@ -11,5 +11,7 @@ export const config = {
     '/settings/:path*',
     '/compliance/:path*',
     '/onboarding/:path*',
+    '/control-library/:path*',
+    '/admin/:path*',
   ],
 }
