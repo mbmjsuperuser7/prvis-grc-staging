@@ -51,16 +51,6 @@ type Member = {
   holidayLabel: string;
   holidays: { start: string; end: string }[];
 };
-// Distinct accent per project, reusing the palette already defined in styles.css
-// (--pr-red/--pr-amber/--pr-mint), previously unused for this -- every card and
-// its progress bar rendered in the same cyan regardless of which project it was.
-const projectColors: Record<string, string> = {
-  iso: "var(--pr-red)",
-  gdpr: "var(--pr-amber)",
-  soc: "var(--pr-mint)",
-};
-const projectColorFor = (key: string) => projectColors[key] ?? "var(--pr-cyan)";
-
 const projects: Record<string, Project> = {
   iso: {
     name: "ISO 27001 certification",
@@ -373,8 +363,8 @@ function rangeFor(rows: Milestone[]) {
   };
 }
 
-export default function ProgrammeProductionPage() {
-  const [projectKey, setProjectKey] = useState("iso");
+export default function ProgrammeProductionPage({ lockedProjectKey }: { lockedProjectKey?: string } = {}) {
+  const [projectKey, setProjectKey] = useState(lockedProjectKey ?? "iso");
   const [data, setData] = useState(() => structuredClone(projects));
   const [saved, setSaved] = useState(() => structuredClone(projects));
   const [selectedId, setSelectedId] = useState("ISO-06");
@@ -400,6 +390,9 @@ export default function ProgrammeProductionPage() {
   const programmeProgress = allMilestones.length ? Math.round(100 * allMilestones.filter((m) => m.state === "complete").length / allMilestones.length) : 0;
   const atRisk = allMilestones.filter((m) => m.state === "risk").length;
   const holidayConflicts = allMilestones.filter((m) => m.major && memberByName[m.owner]?.holidays.some((holiday) => toDay(m.forecast) >= toDay(holiday.start) && toDay(m.forecast) <= toDay(holiday.end))).length;
+  const projectAtRisk = project.milestones.filter((m) => m.state === "risk").length;
+  const projectHolidayConflicts = project.milestones.filter((m) => m.major && memberByName[m.owner]?.holidays.some((holiday) => toDay(m.forecast) >= toDay(holiday.start) && toDay(m.forecast) <= toDay(holiday.end))).length;
+  const majorCount = project.milestones.filter((m) => m.major).length;
   const blockersFor = (item: Milestone) => item.dependency.split(",").map((id) => id.trim()).filter(Boolean).flatMap((id) => { const linked = project.milestones.find((m) => m.id === id); return linked && linked.state !== "complete" ? [linked] : []; });
   const wouldCycle = (itemId: string, dependencyId: string) => {
     const seen = new Set<string>();
@@ -590,7 +583,15 @@ export default function ProgrammeProductionPage() {
           <div>
             <a href="/">GRC</a>
             <span>/</span>
-            <strong>Programmes</strong>
+            {lockedProjectKey ? (
+              <>
+                <a href="/programme">Programmes</a>
+                <span>/</span>
+                <strong>{project.name}</strong>
+              </>
+            ) : (
+              <strong>Programmes</strong>
+            )}
           </div>
           <div>
             <button aria-label="More programme actions">
@@ -605,8 +606,8 @@ export default function ProgrammeProductionPage() {
         <div className="production-content">
           <header className="production-heading">
             <div>
-              <p>COMPLIANCE PROGRAMME</p>
-              <h1>2026 delivery plan</h1>
+              <p>{lockedProjectKey ? project.short.toUpperCase() + " PROJECT" : "COMPLIANCE PROGRAMME"}</p>
+              <h1>{lockedProjectKey ? project.name : "2026 delivery plan"}</h1>
               <span>
                 {Object.keys(data).length} projects managed separately, with one consolidated programme view.
               </span>
@@ -620,36 +621,62 @@ export default function ProgrammeProductionPage() {
             </div>
           </header>
           <section className="programme-summary">
-            <article>
-              <small>Active projects</small>
-              <strong>{Object.keys(data).length}</strong>
-              <span>{Object.values(data).map((item) => item.short).join(", ")}</span>
-            </article>
-            <article>
-              <small>Milestones completed</small>
-              <strong>{programmeProgress}%</strong>
-              <span>{allMilestones.filter((m) => m.state === "complete").length} of {allMilestones.length} across projects</span>
-            </article>
-            <article className="warning">
-              <small>At-risk milestones</small>
-              <strong>{atRisk}</strong>
-              <span>Need delivery action</span>
-            </article>
-            <article className="warning">
-              <small>Holiday conflicts</small>
-              <strong>{holidayConflicts}</strong>
-              <span>Major milestones affected</span>
-            </article>
+            {lockedProjectKey ? (
+              <>
+                <article>
+                  <small>Milestones</small>
+                  <strong>{project.milestones.length}</strong>
+                  <span>{majorCount} major · {project.milestones.length - majorCount} minor</span>
+                </article>
+                <article>
+                  <small>Completed</small>
+                  <strong>{progressFor(project)}%</strong>
+                  <span>{project.milestones.filter((m) => m.state === "complete").length} of {project.milestones.length}</span>
+                </article>
+                <article className="warning">
+                  <small>At-risk milestones</small>
+                  <strong>{projectAtRisk}</strong>
+                  <span>Need delivery action</span>
+                </article>
+                <article className="warning">
+                  <small>Holiday conflicts</small>
+                  <strong>{projectHolidayConflicts}</strong>
+                  <span>Major milestones affected</span>
+                </article>
+              </>
+            ) : (
+              <>
+                <article>
+                  <small>Active projects</small>
+                  <strong>{Object.keys(data).length}</strong>
+                  <span>{Object.values(data).map((item) => item.short).join(", ")}</span>
+                </article>
+                <article>
+                  <small>Milestones completed</small>
+                  <strong>{programmeProgress}%</strong>
+                  <span>{allMilestones.filter((m) => m.state === "complete").length} of {allMilestones.length} across projects</span>
+                </article>
+                <article className="warning">
+                  <small>At-risk milestones</small>
+                  <strong>{atRisk}</strong>
+                  <span>Need delivery action</span>
+                </article>
+                <article className="warning">
+                  <small>Holiday conflicts</small>
+                  <strong>{holidayConflicts}</strong>
+                  <span>Major milestones affected</span>
+                </article>
+              </>
+            )}
           </section>
-          <section className="project-switcher" aria-label="Projects">
+          <section className="project-switcher" aria-label="Projects" style={lockedProjectKey ? { display: "none" } : undefined}>
             {Object.entries(data).map(([key, p]) => (
               <button
                 className={projectKey === key ? "selected" : ""}
                 onClick={() => choose(key)}
-                style={{ ["--proj-color" as any]: projectColorFor(key) }}
                 key={key}
               >
-                <span><i className="project-dot" />{p.short}</span>
+                <span>{p.short}</span>
                 <strong>{p.name}</strong>
                 <div>
                   <i style={{ width: `${progressFor(p)}%` }} />
@@ -665,7 +692,7 @@ export default function ProgrammeProductionPage() {
               </button>
             ))}
           </section>
-          <section className="programme-rollup">
+          <section className="programme-rollup" style={lockedProjectKey ? { display: "none" } : undefined}>
             <header>
               <div>
                 <h2>Combined programme delivery</h2>
@@ -675,7 +702,7 @@ export default function ProgrammeProductionPage() {
             </header>
             <div className="rollup-rows">
               {Object.entries(data).map(([key, item]) => (
-                <button key={key} onClick={() => choose(key)} style={{ ["--proj-color" as any]: projectColorFor(key) }}>
+                <button key={key} onClick={() => choose(key)}>
                   <strong>{item.short}</strong>
                   <div>
                     <i style={{ width: `${progressFor(item)}%` }} />
