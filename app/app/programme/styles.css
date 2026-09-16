@@ -1290,3 +1290,39 @@ html[data-theme="light"] .production-app select { color-scheme: light; }
     border-top: 1px solid var(--pr-line);
   }
 }
+
+/* ── Per-project accent colour ──────────────────────────────────────────────
+   Previously every project card and progress bar rendered in the same
+   cyan regardless of which project it was (ISO/GDPR/SOC 2 were visually
+   indistinguishable). Reuses the --pr-red/--pr-amber/--pr-mint tokens
+   already defined above but previously unused for this purpose. */
+.project-switcher > button > span {
+  color: var(--proj-color, var(--pr-cyan)) !important;
+  display: inline-flex;
+  align-items: center;
+}
+.project-switcher button > div i {
+  background: var(--proj-color, var(--pr-cyan)) !important;
+}
+.project-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--proj-color, var(--pr-cyan));
+  display: inline-block;
+  margin-right: 6px;
+  flex-shrink: 0;
+}
+.rollup-rows button > div i {
+  background: var(--proj-color, var(--pr-cyan)) !important;
+}
+
+/* ── A little more depth on cards -- flat before, now a subtle lift ──────── */
+.project-switcher button {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transition: border-color 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
+}
+.project-switcher button:hover {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  transform: translateY(-1px);
+}
