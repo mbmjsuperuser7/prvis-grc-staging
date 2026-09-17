@@ -1,0 +1,76 @@
+/* CCL admin pages -- built on top of the real /programme design tokens
+   (--pr-*), not a new palette. Only the layout patterns here (tabs, dense
+   data grids, pills) are new, since /programme has no equivalent views. */
+
+.ccl-fw-toggle {
+  background: none; border: none; padding: 0; margin: 0;
+  display: inline-flex; align-items: center; gap: 4px;
+  color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit;
+  cursor: pointer;
+}
+.ccl-soon {
+  display: block; font-size: 9px; color: var(--pr-muted); font-weight: 400;
+  text-transform: none; letter-spacing: 0;
+}
+.production-sidebar nav a.ccl-fw-disabled {
+  color: #4a545c; cursor: default; pointer-events: none;
+}
+
+.ccl-tabs {
+  display: flex; align-items: center; gap: 8px; margin: 18px 0 16px;
+}
+.ccl-tabs button {
+  display: flex; align-items: center; gap: 7px;
+  padding: 9px 14px; border-radius: 8px; border: 1px solid var(--pr-line);
+  background: var(--pr-panel); color: var(--pr-muted); font-size: 12px; font-weight: 500;
+  cursor: pointer; transition: border-color 0.12s, color 0.12s;
+}
+.ccl-tabs button:hover { color: var(--pr-text); border-color: var(--pr-line-strong); }
+.ccl-tabs button.active {
+  color: var(--pr-text); border-color: rgba(52, 200, 243, 0.4);
+  background: rgba(52, 200, 243, 0.06);
+}
+.ccl-tabs button em {
+  font-style: normal; background: rgba(255,255,255,0.06);
+  border-radius: 10px; padding: 1px 7px; font-size: 10px; font-weight: 700;
+}
+.ccl-tabs button.active em { background: rgba(52, 200, 243, 0.16); color: var(--pr-cyan); }
+.ccl-tab-arrow { color: var(--pr-line-strong); flex-shrink: 0; }
+
+.ccl-table-card, .ccl-framework-card {
+  border: 1px solid var(--pr-line); border-radius: 10px; background: var(--pr-panel);
+  padding: 20px 22px; margin-bottom: 24px;
+}
+.ccl-table-card header h2, .ccl-framework-card header h2 { font-size: 16px; margin: 0 0 4px; }
+.ccl-table-card header p, .ccl-framework-card header p { font-size: 12px; color: var(--pr-muted); margin: 0 0 16px; }
+
+.ccl-grid { display: grid; align-items: center; gap: 10px; padding: 9px 4px; font-size: 12px; }
+.ccl-grid-tasks { grid-template-columns: 70px 200px 1fr 110px; }
+.ccl-grid-controls { grid-template-columns: 90px 220px 160px 100px 1fr; }
+.ccl-grid-annex { grid-template-columns: 60px 130px 1fr 220px; }
+.ccl-grid.heading {
+  color: var(--pr-muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em;
+  font-weight: 700; border-bottom: 1px solid var(--pr-line); padding-bottom: 10px;
+}
+.ccl-grid.row { border-bottom: 1px solid var(--pr-line); }
+.ccl-grid.row:hover { background: rgba(255,255,255,0.015); }
+.ccl-scroll { max-height: 560px; overflow-y: auto; }
+.ccl-mono { font-family: ui-monospace, monospace; font-size: 11px; color: var(--pr-cyan); }
+.ccl-type-pill {
+  font-style: normal; font-size: 10px; padding: 2px 8px; border-radius: 20px;
+  background: rgba(255,255,255,0.06); color: var(--pr-muted);
+}
+.ccl-clause-list { font-size: 11px; color: var(--pr-muted); }
+.ccl-unmapped { color: var(--pr-red); font-style: italic; }
+
+.ccl-framework-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 18px;
+}
+.ccl-framework-grid div { display: flex; flex-direction: column; gap: 4px; }
+.ccl-framework-grid label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--pr-muted); }
+.ccl-framework-grid span { font-size: 15px; font-weight: 600; }
+.ccl-gap-note {
+  padding: 12px 14px; border-radius: 8px; font-size: 12px; line-height: 1.6;
+  background: rgba(244, 179, 92, 0.08); border: 1px solid rgba(244, 179, 92, 0.22); color: #f0c67a;
+}
+.ccl-gap-note strong { color: var(--pr-amber); }
