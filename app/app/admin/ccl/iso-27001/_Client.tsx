@@ -1,22 +1,14 @@
 "use client";
 
-import "../../../programme/styles.css";
-import "./ccl.css";
-import { useMemo, useState } from "react";
-import {
-  ArrowRight, ChevronDown, ChevronRight, ClipboardList, Layers3,
-  ListChecks, ShieldCheck, ShieldQuestion,
-} from "lucide-react";
-
-type Nature = "Administrative" | "Technical" | "Hybrid";
-type ControlMeta = { name: string; area: string; nature: Nature };
-type AnnexItem = { id: string; theme: string; title: string; controlIds: string[] };
+import CclFrameworkView, { type ControlMeta, type Requirement } from "@/components/ccl-framework-view";
+import { cclFrameworkList } from "@/lib/ccl/framework-list";
+import { tasksFor } from "@/lib/ccl/tasks";
 
 // Real data -- same source as app/lib/control-library/iso-annex-a.ts
 // (93 Annex A entries, unchanged). Control metadata matches the 24 PRVIS
 // common controls that currently map to them (from control-library's own
 // seed data). Nothing here is fabricated for display purposes.
-const annexItems: AnnexItem[] = [
+const requirements: Requirement[] = [
   { id: "A.5.1", theme: "Organizational", title: "Policies for information security", controlIds: ["CC-GOV-001", "CC-GOV-002"] },
   { id: "A.5.2", theme: "Organizational", title: "Information security roles and responsibilities", controlIds: ["CC-GOV-001", "CC-GOV-002"] },
   { id: "A.5.3", theme: "Organizational", title: "Segregation of duties", controlIds: ["CC-GOV-001"] },
@@ -139,253 +131,22 @@ const controlMeta: Record<string, ControlMeta> = {
   "CC-TPR-002": { name: "Supplier contracting requirements", area: "Third-party risk", nature: "Administrative" }
 };
 
-// Tasks are generated 1:1 per control today (a fixed count) -- CCL_GOALS_VIKAS.md
-// point 2-4 is explicit that this is wrong and task count should follow the
-// control's actual complexity (SOA-line-item model, 1 to many). The UI below
-// deliberately renders however many tasks exist per control rather than
-// assuming a fixed number, so it doesn't need to change again once that
-// content work happens -- only this generator does.
-function tasksFor(controlId: string, name: string) {
-  return [
-    { id: `${controlId}-T1`, name: `Confirm scope and accountable owner for ${name.toLowerCase()}`, type: "Setup" },
-    { id: `${controlId}-T2`, name: `Implement ${name.toLowerCase()}`, type: "Implementation" },
-    { id: `${controlId}-T3`, name: "Verify operation and retain evidence", type: "Verification" },
-  ];
-}
-
-const frameworks = [
-  { id: "iso-27001", label: "ISO 27001", live: true },
-  { id: "gdpr", label: "GDPR", live: false },
-  { id: "nis2", label: "NIS2", live: false },
-  { id: "nist-csf", label: "NIST CSF", live: false },
-  { id: "soc2", label: "SOC 2", live: false },
-  { id: "hipaa", label: "HIPAA", live: false },
-  { id: "cis-controls", label: "CIS Controls", live: false },
-  { id: "hitrust", label: "HITRUST", live: false },
-  { id: "iec-62443", label: "IEC 62443", live: false },
-  { id: "eu-cra", label: "EU CRA", live: false },
-  { id: "vda-isa", label: "VDA ISA", live: false },
-  { id: "it-grundschutz", label: "IT-Grundschutz", live: false },
-  { id: "iso-27019", label: "ISO 27019", live: false },
-];
-
-type Tab = "tasks" | "controls" | "annex" | "framework";
-
 export default function IsoCclClient() {
-  const [tab, setTab] = useState<Tab>("tasks");
-  const [frameworksOpen, setFrameworksOpen] = useState(true);
-
-  const usedControlIds = useMemo(
-    () => Array.from(new Set(annexItems.flatMap((a) => a.controlIds))).sort(),
-    []
-  );
-
-  const allTasks = useMemo(() => {
-    const rows: { annexId: string; controlId: string; controlName: string; taskId: string; taskName: string; taskType: string }[] = [];
-    for (const item of annexItems) {
-      for (const cid of item.controlIds) {
-        const meta = controlMeta[cid];
-        if (!meta) continue;
-        for (const t of tasksFor(cid, meta.name)) {
-          rows.push({ annexId: item.id, controlId: cid, controlName: meta.name, taskId: t.id, taskName: t.name, taskType: t.type });
-        }
-      }
-    }
-    return rows;
-  }, []);
-
   return (
-    <div className="production-app">
-      <aside className="production-sidebar">
-        <a className="production-brand" href="/admin/ccf/catalog">
-          <span><ShieldCheck size={20} /></span>
-          <strong>PRVIS</strong>
-        </a>
-        <button className="tenant-switch">
-          <span>CCL</span>
-          <div>
-            <strong>Common Control Library</strong>
-            <small>Prvis admin -- staff only</small>
-          </div>
-        </button>
-        <nav>
-          <p>Admin</p>
-          <a href="/admin/ccf/catalog">Source catalogue</a>
-          <a href="/control-library">Control library</a>
-          <a href="/admin/product-plan">Product plan</a>
-          <p>
-            <button type="button" className="ccl-fw-toggle" onClick={() => setFrameworksOpen((v) => !v)}>
-              {frameworksOpen ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
-              Frameworks
-            </button>
-          </p>
-          {frameworksOpen && frameworks.map((fw) => (
-            <a
-              key={fw.id}
-              className={fw.id === "iso-27001" ? "active" : "ccl-fw-disabled"}
-              href={fw.id === "iso-27001" ? "#" : undefined}
-              aria-disabled={!fw.live}
-            >
-              {fw.label}
-              {!fw.live && <small className="ccl-soon">Not built yet</small>}
-            </a>
-          ))}
-        </nav>
-      </aside>
-
-      <main className="production-main">
-        <header className="production-topbar">
-          <div>
-            <a href="/admin/ccf/catalog">CCL</a>
-            <span>/</span>
-            <strong>ISO 27001</strong>
-          </div>
-        </header>
-
-        <div className="production-content">
-          <header className="production-heading">
-            <div>
-              <p>COMMON CONTROL LIBRARY</p>
-              <h1>ISO 27001</h1>
-              <span>
-                {allTasks.length} tasks across {usedControlIds.length} common controls,
-                rolling up to {annexItems.length} Annex A clauses.
-              </span>
-            </div>
-          </header>
-
-          <div className="ccl-tabs" role="tablist">
-            <button role="tab" aria-selected={tab === "tasks"} className={tab === "tasks" ? "active" : ""} onClick={() => setTab("tasks")}>
-              <ListChecks size={14} /> Tasks <em>{allTasks.length}</em>
-            </button>
-            <ArrowRight size={14} className="ccl-tab-arrow" />
-            <button role="tab" aria-selected={tab === "controls"} className={tab === "controls" ? "active" : ""} onClick={() => setTab("controls")}>
-              <ClipboardList size={14} /> Controls <em>{usedControlIds.length}</em>
-            </button>
-            <ArrowRight size={14} className="ccl-tab-arrow" />
-            <button role="tab" aria-selected={tab === "annex"} className={tab === "annex" ? "active" : ""} onClick={() => setTab("annex")}>
-              <Layers3 size={14} /> Annex A <em>{annexItems.length}</em>
-            </button>
-            <ArrowRight size={14} className="ccl-tab-arrow" />
-            <button role="tab" aria-selected={tab === "framework"} className={tab === "framework" ? "active" : ""} onClick={() => setTab("framework")}>
-              <ShieldQuestion size={14} /> Framework
-            </button>
-          </div>
-
-          {tab === "tasks" && (
-            <section className="production-section ccl-table-card">
-              <header>
-                <div>
-                  <h2>Tasks</h2>
-                  <p>Every task currently derived from ISO 27001's mapped common controls. Admin-authored -- not customer editable.</p>
-                </div>
-              </header>
-              <div className="ccl-grid ccl-grid-tasks heading">
-                <span>Annex ref</span>
-                <span>Control</span>
-                <span>Task</span>
-                <span>Type</span>
-              </div>
-              <div className="ccl-scroll">
-                {allTasks.map((row) => (
-                  <div className="ccl-grid ccl-grid-tasks row" key={row.taskId}>
-                    <span className="ccl-mono">{row.annexId}</span>
-                    <span>{row.controlName}</span>
-                    <span>{row.taskName}</span>
-                    <span><em className="ccl-type-pill">{row.taskType}</em></span>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {tab === "controls" && (
-            <section className="production-section ccl-table-card">
-              <header>
-                <div>
-                  <h2>Controls</h2>
-                  <p>The {usedControlIds.length} common controls ISO 27001 currently relies on, out of 73 in the library.</p>
-                </div>
-              </header>
-              <div className="ccl-grid ccl-grid-controls heading">
-                <span>ID</span>
-                <span>Control</span>
-                <span>Area</span>
-                <span>Nature</span>
-                <span>Annex clauses satisfied</span>
-              </div>
-              <div className="ccl-scroll">
-                {usedControlIds.map((cid) => {
-                  const meta = controlMeta[cid];
-                  const clauses = annexItems.filter((a) => a.controlIds.includes(cid)).map((a) => a.id);
-                  return (
-                    <div className="ccl-grid ccl-grid-controls row" key={cid}>
-                      <span className="ccl-mono">{cid}</span>
-                      <span>{meta?.name ?? cid}</span>
-                      <span>{meta?.area}</span>
-                      <span><em className="ccl-type-pill">{meta?.nature}</em></span>
-                      <span className="ccl-clause-list">{clauses.join(", ")}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-          )}
-
-          {tab === "annex" && (
-            <section className="production-section ccl-table-card">
-              <header>
-                <div>
-                  <h2>Annex A</h2>
-                  <p>All 93 controls across the four ISO 27001:2022 themes.</p>
-                </div>
-              </header>
-              <div className="ccl-grid ccl-grid-annex heading">
-                <span>Clause</span>
-                <span>Theme</span>
-                <span>Title</span>
-                <span>Mapped controls</span>
-              </div>
-              <div className="ccl-scroll">
-                {annexItems.map((item) => (
-                  <div className="ccl-grid ccl-grid-annex row" key={item.id}>
-                    <span className="ccl-mono">{item.id}</span>
-                    <span><em className="ccl-type-pill">{item.theme}</em></span>
-                    <span>{item.title}</span>
-                    <span className="ccl-clause-list">
-                      {item.controlIds.length ? item.controlIds.join(", ") : <span className="ccl-unmapped">Unmapped</span>}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {tab === "framework" && (
-            <section className="production-section ccl-framework-card">
-              <header>
-                <div>
-                  <h2>ISO/IEC 27001:2022</h2>
-                  <p>Information security, cybersecurity and privacy protection -- Information security management systems -- Requirements.</p>
-                </div>
-              </header>
-              <div className="ccl-framework-grid">
-                <div><label>Annex A themes</label><span>4 (Organizational, People, Physical, Technological)</span></div>
-                <div><label>Annex A controls</label><span>93</span></div>
-                <div><label>Common controls mapped</label><span>{usedControlIds.length} of 73</span></div>
-                <div><label>Tasks derived</label><span>{allTasks.length}</span></div>
-              </div>
-              <div className="ccl-gap-note">
-                <strong>Known gap:</strong> Clauses 4-10 (the management-system
-                requirements -- context, leadership, planning, support,
-                operation, performance evaluation, improvement) are not yet
-                authored anywhere in the library. Only Annex A exists today.
-                This page will not claim clause coverage it doesn't have.
-              </div>
-            </section>
-          )}
-        </div>
-      </main>
-    </div>
+    <CclFrameworkView
+      frameworkKey="iso-27001"
+      frameworkTitle="ISO 27001"
+      frameworkFullName="ISO/IEC 27001:2022"
+      frameworkDescription="Information security, cybersecurity and privacy protection -- Information security management systems -- Requirements."
+      requirementLabel="Annex A"
+      requirementUnit="Annex"
+      requirements={requirements}
+      controlMeta={controlMeta}
+      totalControlsInLibrary={73}
+      frameworkList={cclFrameworkList}
+      themeSummary="4 (Organizational, People, Physical, Technological)"
+      gapNote="Clauses 4-10 (the management-system requirements -- context, leadership, planning, support, operation, performance evaluation, improvement) are not yet authored anywhere in the library. Only Annex A exists today. This page will not claim clause coverage it doesn't have."
+      tasksFor={tasksFor}
+    />
   );
 }
