@@ -51,6 +51,16 @@ type Member = {
   holidayLabel: string;
   holidays: { start: string; end: string }[];
 };
+// Distinct accent per project, reusing the palette already defined in styles.css
+// (--pr-red/--pr-amber/--pr-mint), previously unused for this -- every card and
+// its progress bar rendered in the same cyan regardless of which project it was.
+const projectColors: Record<string, string> = {
+  iso: "var(--pr-red)",
+  gdpr: "var(--pr-amber)",
+  soc: "var(--pr-mint)",
+};
+const projectColorFor = (key: string) => projectColors[key] ?? "var(--pr-cyan)";
+
 const projects: Record<string, Project> = {
   iso: {
     name: "ISO 27001 certification",
@@ -609,7 +619,9 @@ export default function ProgrammeProductionPage({ lockedProjectKey }: { lockedPr
               <p>{lockedProjectKey ? project.short.toUpperCase() + " PROJECT" : "COMPLIANCE PROGRAMME"}</p>
               <h1>{lockedProjectKey ? project.name : "2026 delivery plan"}</h1>
               <span>
-                {Object.keys(data).length} projects managed separately, with one consolidated programme view.
+                {lockedProjectKey
+                  ? `${project.milestones.length} milestones on this project's own timeline.`
+                  : `${Object.keys(data).length} projects managed separately, with one consolidated programme view.`}
               </span>
             </div>
             <div className="programme-health">
@@ -674,9 +686,10 @@ export default function ProgrammeProductionPage({ lockedProjectKey }: { lockedPr
               <button
                 className={projectKey === key ? "selected" : ""}
                 onClick={() => choose(key)}
+                style={{ ["--proj-color" as any]: projectColorFor(key) }}
                 key={key}
               >
-                <span>{p.short}</span>
+                <span><i className="project-dot" />{p.short}</span>
                 <strong>{p.name}</strong>
                 <div>
                   <i style={{ width: `${progressFor(p)}%` }} />
@@ -702,7 +715,7 @@ export default function ProgrammeProductionPage({ lockedProjectKey }: { lockedPr
             </header>
             <div className="rollup-rows">
               {Object.entries(data).map(([key, item]) => (
-                <button key={key} onClick={() => choose(key)}>
+                <button key={key} onClick={() => choose(key)} style={{ ["--proj-color" as any]: projectColorFor(key) }}>
                   <strong>{item.short}</strong>
                   <div>
                     <i style={{ width: `${progressFor(item)}%` }} />
