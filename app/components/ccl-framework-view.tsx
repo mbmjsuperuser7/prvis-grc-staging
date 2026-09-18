@@ -5,8 +5,9 @@ import "./ccl-shared.css";
 import { useMemo, useState } from "react";
 import {
   ChevronDown, ChevronRight, ClipboardList, Layers3,
-  ListChecks, ShieldCheck, ShieldQuestion, ArrowRight,
+  ListChecks, ShieldCheck, ShieldQuestion, ArrowRight, TriangleAlert,
 } from "lucide-react";
+import { controlsNeedingSplit } from "@/lib/ccl/tasks";
 
 export type Nature = "Administrative" | "Technical" | "Hybrid";
 export type ControlMeta = { name: string; area: string; nature: Nature };
@@ -193,10 +194,18 @@ export default function CclFrameworkView(props: CclFrameworkViewProps) {
                 {usedControlIds.map((cid) => {
                   const meta = controlMeta[cid];
                   const clauses = requirements.filter((a) => a.controlIds.includes(cid)).map((a) => a.id);
+                  const needsSplit = controlsNeedingSplit.has(cid);
                   return (
                     <div className="ccl-grid ccl-grid-controls row" key={cid}>
                       <span className="ccl-mono">{cid}</span>
-                      <span>{meta?.name ?? cid}</span>
+                      <span>
+                        {meta?.name ?? cid}
+                        {needsSplit && (
+                          <span className="ccl-split-flag" title="Scope too broad -- pending split into narrower controls">
+                            <TriangleAlert size={11} /> needs split
+                          </span>
+                        )}
+                      </span>
                       <span>{meta?.area}</span>
                       <span><em className="ccl-type-pill">{meta?.nature}</em></span>
                       <span className="ccl-clause-list">{clauses.join(", ")}</span>

@@ -75,3 +75,10 @@
   background: rgba(244, 179, 92, 0.08); border: 1px solid rgba(244, 179, 92, 0.22); color: #f0c67a;
 }
 .ccl-gap-note strong { color: var(--pr-amber); }
+
+.ccl-split-flag {
+  display: inline-flex; align-items: center; gap: 4px;
+  margin-left: 8px; font-size: 9px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.03em; color: var(--pr-amber);
+  background: rgba(244, 179, 92, 0.14); padding: 2px 7px; border-radius: 10px;
+}
