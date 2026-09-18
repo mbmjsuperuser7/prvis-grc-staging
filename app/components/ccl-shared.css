@@ -45,7 +45,8 @@
 .ccl-table-card header p, .ccl-framework-card header p { font-size: 12px; color: var(--pr-muted); margin: 0 0 16px; }
 
 .ccl-grid { display: grid; align-items: center; gap: 10px; padding: 9px 4px; font-size: 12px; }
-.ccl-grid-tasks { grid-template-columns: 70px 200px 1fr 110px; }
+.ccl-grid-tasks { grid-template-columns: 200px 1fr 110px 220px; align-items: start; }
+.ccl-grid-tasks.row { padding: 12px 4px; }
 .ccl-grid-controls { grid-template-columns: 90px 220px 160px 100px 1fr; }
 .ccl-grid-annex { grid-template-columns: 60px 130px 1fr 220px; }
 .ccl-grid.heading {

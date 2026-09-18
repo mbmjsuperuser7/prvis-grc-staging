@@ -48,19 +48,24 @@ export default function CclFrameworkView(props: CclFrameworkViewProps) {
     [requirements]
   );
 
+  // One row per (control x task) -- NOT per (requirement x control x task).
+  // A task belongs to a control and is done once; the requirement mapping is
+  // shown as a "satisfies" list on that single row, not a duplicated row per
+  // requirement. (Earlier version duplicated every task once per mapped
+  // clause -- a control mapped to 37 clauses showed its 3 tasks 37 times,
+  // producing 372 near-identical rows for ISO instead of the real 72.)
   const allTasks = useMemo(() => {
-    const rows: { reqId: string; controlId: string; controlName: string; taskId: string; taskName: string; taskType: string }[] = [];
-    for (const item of requirements) {
-      for (const cid of item.controlIds) {
-        const meta = controlMeta[cid];
-        if (!meta) continue;
-        for (const t of tasksFor(cid, meta.name)) {
-          rows.push({ reqId: item.id, controlId: cid, controlName: meta.name, taskId: `${item.id}-${t.id}`, taskName: t.name, taskType: t.type });
-        }
+    const rows: { controlId: string; controlName: string; taskId: string; taskName: string; taskType: string; satisfies: string[] }[] = [];
+    for (const cid of usedControlIds) {
+      const meta = controlMeta[cid];
+      if (!meta) continue;
+      const satisfies = requirements.filter((r) => r.controlIds.includes(cid)).map((r) => r.id);
+      for (const t of tasksFor(cid, meta.name)) {
+        rows.push({ controlId: cid, controlName: meta.name, taskId: `${cid}-${t.id}`, taskName: t.name, taskType: t.type, satisfies });
       }
     }
     return rows;
-  }, [requirements, controlMeta, tasksFor]);
+  }, [usedControlIds, requirements, controlMeta, tasksFor]);
 
   const unmappedCount = requirements.filter((r) => r.controlIds.length === 0).length;
 
@@ -151,18 +156,18 @@ export default function CclFrameworkView(props: CclFrameworkViewProps) {
                 </div>
               </header>
               <div className="ccl-grid ccl-grid-tasks heading">
-                <span>{requirementUnit} ref</span>
                 <span>Control</span>
                 <span>Task</span>
                 <span>Type</span>
+                <span>Satisfies</span>
               </div>
               <div className="ccl-scroll">
                 {allTasks.map((row) => (
                   <div className="ccl-grid ccl-grid-tasks row" key={row.taskId}>
-                    <span className="ccl-mono">{row.reqId}</span>
                     <span>{row.controlName}</span>
                     <span>{row.taskName}</span>
                     <span><em className="ccl-type-pill">{row.taskType}</em></span>
+                    <span className="ccl-clause-list">{row.satisfies.join(", ")}</span>
                   </div>
                 ))}
               </div>
