@@ -2,7 +2,7 @@
 
 import CclFrameworkView, { type ControlMeta, type Requirement } from "@/components/ccl-framework-view";
 import { cclFrameworkList } from "@/lib/ccl/framework-list";
-import { tasksFor } from "@/lib/ccl/tasks";
+import { iso27001Tasks } from "@/lib/ccl/iso-27001-tasks";
 
 // Real data -- same source as app/lib/control-library/iso-annex-a.ts
 // (93 Annex A entries, unchanged). Control metadata matches the 24 PRVIS
@@ -146,7 +146,7 @@ export default function IsoCclClient() {
       frameworkList={cclFrameworkList}
       themeSummary="4 (Organizational, People, Physical, Technological)"
       gapNote="Clauses 4-10 (the management-system requirements -- context, leadership, planning, support, operation, performance evaluation, improvement) are not yet authored anywhere in the library. Only Annex A exists today. This page will not claim clause coverage it doesn't have."
-      tasksFor={tasksFor}
+      tasks={iso27001Tasks}
     />
   );
 }

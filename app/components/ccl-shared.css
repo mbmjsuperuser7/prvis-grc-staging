@@ -45,7 +45,7 @@
 .ccl-table-card header p, .ccl-framework-card header p { font-size: 12px; color: var(--pr-muted); margin: 0 0 16px; }
 
 .ccl-grid { display: grid; align-items: center; gap: 10px; padding: 9px 4px; font-size: 12px; }
-.ccl-grid-tasks { grid-template-columns: 200px 1fr 110px 220px; align-items: start; }
+.ccl-grid-tasks { grid-template-columns: 1fr 110px 100px 220px 200px; align-items: start; }
 .ccl-grid-tasks.row { padding: 12px 4px; }
 .ccl-grid-controls { grid-template-columns: 90px 220px 160px 100px 1fr; }
 .ccl-grid-annex { grid-template-columns: 60px 130px 1fr 220px; }
@@ -82,3 +82,10 @@
   letter-spacing: 0.03em; color: var(--pr-amber);
   background: rgba(244, 179, 92, 0.14); padding: 2px 7px; border-radius: 10px;
 }
+
+.ccl-task-id { font-family: ui-monospace, monospace; font-size: 10px; color: var(--pr-muted); margin-right: 6px; }
+.ccl-auto-pill {
+  font-style: normal; font-size: 10px; padding: 2px 8px; border-radius: 20px; font-weight: 600;
+}
+.ccl-auto-pill.auto { background: rgba(94,234,212,0.14); color: var(--pr-mint); }
+.ccl-auto-pill.manual { background: rgba(255,255,255,0.06); color: var(--pr-muted); }

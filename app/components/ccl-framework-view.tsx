@@ -16,6 +16,19 @@ export type FrameworkNav = { id: string; label: string; live: boolean };
 
 export type Task = { id: string; name: string; type: string };
 
+// A real, individually-authored task -- one per requirement entry (or a few
+// for a requirement that bundled independent actions and was split). This
+// is the preferred way to supply tasks: pass a real, reviewed list via
+// `tasks`, not a mechanical per-control generator via `tasksFor`.
+export type CclTask = {
+  id: string;
+  statement: string;
+  type: string;
+  automation: string;
+  annexId: string;
+  controlIds: string[];
+};
+
 export type CclFrameworkViewProps = {
   frameworkKey: string;
   frameworkTitle: string;
@@ -29,7 +42,12 @@ export type CclFrameworkViewProps = {
   frameworkList: FrameworkNav[];
   themeSummary?: string;         // e.g. "4 (Organizational, People, Physical, Technological)"
   gapNote?: string;
-  tasksFor: (controlId: string, controlName: string) => Task[];
+  // Preferred: a real, reviewed task list (one row each, already authored).
+  tasks?: CclTask[];
+  // Legacy fallback: mechanically generate tasks per control. Only used if
+  // `tasks` isn't supplied -- kept for frameworks not yet given real,
+  // individually-authored tasks (see CCL_GOALS_VIKAS.md).
+  tasksFor?: (controlId: string, controlName: string) => Task[];
 };
 
 type Tab = "tasks" | "controls" | "annex" | "framework";
@@ -39,6 +57,7 @@ export default function CclFrameworkView(props: CclFrameworkViewProps) {
     frameworkKey, frameworkTitle, frameworkFullName, frameworkDescription,
     requirementLabel, requirementUnit, requirements, controlMeta,
     totalControlsInLibrary, frameworkList, themeSummary, gapNote, tasksFor,
+    tasks: explicitTasks,
   } = props;
 
   const [tab, setTab] = useState<Tab>("tasks");
@@ -49,24 +68,39 @@ export default function CclFrameworkView(props: CclFrameworkViewProps) {
     [requirements]
   );
 
-  // One row per (control x task) -- NOT per (requirement x control x task).
-  // A task belongs to a control and is done once; the requirement mapping is
-  // shown as a "satisfies" list on that single row, not a duplicated row per
-  // requirement. (Earlier version duplicated every task once per mapped
-  // clause -- a control mapped to 37 clauses showed its 3 tasks 37 times,
-  // producing 372 near-identical rows for ISO instead of the real 72.)
-  const allTasks = useMemo(() => {
-    const rows: { controlId: string; controlName: string; taskId: string; taskName: string; taskType: string; satisfies: string[] }[] = [];
+  // Two supported models:
+  // (a) `tasks` supplied -- a real, individually-authored task per
+  //     requirement entry (the preferred model; see CclTask above). Rendered
+  //     directly, one row each, no generation logic.
+  // (b) `tasksFor` supplied instead -- mechanically generates N tasks per
+  //     control, then attaches every requirement that control satisfies as
+  //     a "satisfies" list on each generated row. Legacy fallback for
+  //     frameworks not yet given real per-requirement tasks.
+  type TaskRow = { taskId: string; taskName: string; taskType: string; taskAutomation?: string; controlName: string; satisfies: string[] };
+
+  const allTasks = useMemo<TaskRow[]>(() => {
+    if (explicitTasks) {
+      return explicitTasks.map((t) => ({
+        taskId: t.id,
+        taskName: t.statement,
+        taskType: t.type,
+        taskAutomation: t.automation,
+        controlName: t.controlIds.map((cid) => controlMeta[cid]?.name ?? cid).join(", ") || "Unmapped",
+        satisfies: [t.annexId],
+      }));
+    }
+    const rows: TaskRow[] = [];
+    if (!tasksFor) return rows;
     for (const cid of usedControlIds) {
       const meta = controlMeta[cid];
       if (!meta) continue;
       const satisfies = requirements.filter((r) => r.controlIds.includes(cid)).map((r) => r.id);
       for (const t of tasksFor(cid, meta.name)) {
-        rows.push({ controlId: cid, controlName: meta.name, taskId: `${cid}-${t.id}`, taskName: t.name, taskType: t.type, satisfies });
+        rows.push({ taskId: `${cid}-${t.id}`, taskName: t.name, taskType: t.type, controlName: meta.name, satisfies });
       }
     }
     return rows;
-  }, [usedControlIds, requirements, controlMeta, tasksFor]);
+  }, [explicitTasks, usedControlIds, requirements, controlMeta, tasksFor]);
 
   const unmappedCount = requirements.filter((r) => r.controlIds.length === 0).length;
 
@@ -157,17 +191,19 @@ export default function CclFrameworkView(props: CclFrameworkViewProps) {
                 </div>
               </header>
               <div className="ccl-grid ccl-grid-tasks heading">
-                <span>Control</span>
                 <span>Task</span>
                 <span>Type</span>
+                <span>Automation</span>
+                <span>Control</span>
                 <span>Satisfies</span>
               </div>
               <div className="ccl-scroll">
                 {allTasks.map((row) => (
                   <div className="ccl-grid ccl-grid-tasks row" key={row.taskId}>
-                    <span>{row.controlName}</span>
-                    <span>{row.taskName}</span>
+                    <span><span className="ccl-task-id">{row.taskId}</span> {row.taskName}</span>
                     <span><em className="ccl-type-pill">{row.taskType}</em></span>
+                    <span>{row.taskAutomation && <em className={`ccl-auto-pill ${row.taskAutomation === "Automated" ? "auto" : "manual"}`}>{row.taskAutomation}</em>}</span>
+                    <span>{row.controlName}</span>
                     <span className="ccl-clause-list">{row.satisfies.join(", ")}</span>
                   </div>
                 ))}
