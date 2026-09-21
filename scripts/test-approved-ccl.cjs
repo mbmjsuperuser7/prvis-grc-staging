@@ -22,7 +22,7 @@ function load(file) {
     if (name.startsWith('.')) { const resolved = path.resolve(path.dirname(file), name); return load(path.extname(resolved) ? resolved : resolved + '.ts'); }
     return require(name);
   };
-  vm.runInNewContext(result.outputText, { module, exports: module.exports, require: requireLocal, Response, Buffer, console, URL }, { filename: file });
+  vm.runInNewContext(result.outputText, { module, exports: module.exports, require: requireLocal, Response, Buffer, console, URL, process: { env: {} } }, { filename: file });
   cache.set(file, module.exports); return module.exports;
 }
 async function main() {
@@ -32,7 +32,14 @@ async function main() {
   for (const identity of [null, { sub: 'customer', realm_access: { roles: ['org_admin'] } }, { sub: 'consultant', realm_access: { roles: ['consultant'] } }, { realm_access: { roles: ['global_admin'] } }]) {
     claims = identity;
     const document = await serveApprovedCatalogue(request(''), 'gdpr');
-    check(document.status === 303 && document.headers.get('Location') === '/login?reason=staff_only', 'denied document');
+    if (identity === null) {
+      const login = new URL(document.headers.get('Location'));
+      check(document.status === 303 && login.origin === 'https://login.prvis.com' && login.pathname === '/login', 'invalid session uses central login');
+      check(login.searchParams.get('callbackUrl') === 'https://grc.prvis.com/admin/ccl/gdpr', 'login returns to catalogue');
+    } else {
+      check(document.status === 403 && !document.headers.has('Location'), 'insufficient role does not redirect to login');
+      check((await document.text()).includes('global_admin staff role'), 'denial explains required role');
+    }
     const workbook = await serveApprovedCatalogue(request('?download=workbook'), 'gdpr');
     check([401, 403].includes(workbook.status), 'denied workbook');
   }
