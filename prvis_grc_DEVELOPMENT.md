@@ -120,3 +120,15 @@ pages working or deploying today. Tackle in a later pass.
   between GRC and that dashboard has been defined yet — worth designing
   once GRC's own data model (above) is real, so the contract is built
   against real data, not static files.
+
+
+
+## Approved framework catalogue integration — 2026-09-21
+
+This update supersedes the older ISO27001/GDPR framework UI entry points.
+The approved standalone documents are served through staff-gated Next.js
+route handlers at the existing URLs, with application navigation and exact
+workbook downloads. CCL controls, source inventories, customer APIs and
+existing database collections are preserved. Preview data remains local and
+is now isolated per staff identity. Common-task consolidation is deferred.
+See `docs/approved-ccl-integration.md` and `docs/validation/approved-ccl.json`.

@@ -62,3 +62,13 @@ than a clean separation.
 Whether/when to actually remove `apps/grc` and related files from `prvis` (and update its
 deploy scripts/compose files accordingly) once this repo is confirmed as the real home for
 GRC going forward.
+
+
+
+## Approved CCL pages — 2026-09-21
+
+The reviewed ISO27001 and GDPR pages now serve directly at
+`/admin/ccl/iso-27001` and `/admin/ccl/gdpr`, behind the existing global-admin
+access checks. Control Library and the source catalogue link to them. Current
+workbooks are in `ccl/` and downloadable from either route with
+`?download=workbook`. See [integration, validation and deployment notes](docs/approved-ccl-integration.md).

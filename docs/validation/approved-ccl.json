@@ -1,0 +1,57 @@
+{
+  "passed": 48,
+  "method": "Actual route and response modules, real staff-role evaluator, mocked verified-session claims; shipped document syntax and workbook bytes",
+  "browserVisualQA": "Pending",
+  "fullApplicationBuild": "See GitHub build-and-push workflow for the pushed commit",
+  "isolatedProductionBuild": {
+    "result": "passed",
+    "nextVersion": "14.2.3",
+    "scope": "Both actual route handlers, real session and PBAC dependencies, generated catalogue assets, existing middleware/config in an isolated fixture",
+    "limitations": "Full application build remains the existing GitHub workflow; repository configuration skips type/lint validation. Existing middleware session module produces an Edge crypto warning."
+  },
+  "httpDeniedAccess": {
+    "passed": 8,
+    "cases": [
+      {
+        "path": "/admin/ccl/iso-27001",
+        "cookie": "absent",
+        "status": 307
+      },
+      {
+        "path": "/admin/ccl/iso-27001",
+        "cookie": "invalid",
+        "status": 303
+      },
+      {
+        "path": "/admin/ccl/iso-27001?download=workbook",
+        "cookie": "absent",
+        "status": 307
+      },
+      {
+        "path": "/admin/ccl/iso-27001?download=workbook",
+        "cookie": "invalid",
+        "status": 401
+      },
+      {
+        "path": "/admin/ccl/gdpr",
+        "cookie": "absent",
+        "status": 307
+      },
+      {
+        "path": "/admin/ccl/gdpr",
+        "cookie": "invalid",
+        "status": 303
+      },
+      {
+        "path": "/admin/ccl/gdpr?download=workbook",
+        "cookie": "absent",
+        "status": 307
+      },
+      {
+        "path": "/admin/ccl/gdpr?download=workbook",
+        "cookie": "invalid",
+        "status": 401
+      }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "iso-27001": {
+    "sourcePage": "index.html",
+    "sourceCommit": "638e922ed416cb13ffd5e04f11e0d97d5afbe419",
+    "sourceHtmlSha256": "a821551982f0365b5c03050a5c143d9bc3d004ab78237d216447314874a31a30",
+    "workbookName": "ISO27001_Task_Catalogue_v3.xlsx",
+    "workbookSha256": "95a569206e92a08c860d4d67970b044719edf0c86545614c05688366fbd46f4d"
+  },
+  "gdpr": {
+    "sourcePage": "gdpr.html",
+    "sourceCommit": "638e922ed416cb13ffd5e04f11e0d97d5afbe419",
+    "sourceHtmlSha256": "804ac6d81a7702444297fdbb8a1acaf34c73ca72f5f844199e1d8ebc019bc1e2",
+    "workbookName": "GDPR_Task_Catalogue_v2.xlsx",
+    "workbookSha256": "cd5a2738f1527e7f8e8f75e2437305d7b759ff3bab6699ce6459f6ec98032417"
+  }
+}
