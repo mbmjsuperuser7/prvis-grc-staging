@@ -38,7 +38,7 @@ for framework, page, filename in [
 (target / 'manifest.json').write_text(json.dumps(inventory, indent=2)+'\n')
 print(json.dumps(inventory, indent=2))
 
-runpy.run_path(str(Path(__file__).with_name("build-common-ccl.py")))
+
 
 # SOC 2 already uses the approved admin shell.
 soc2 = source / 'soc2.html'
@@ -50,7 +50,7 @@ if soc2.exists():
     (target / 'soc2.json').write_text(json.dumps(dict(html=html, workbookName=filename, sourceCommit='73751a123b24482169fbef2fc73ccd3bf64aa573'), ensure_ascii=False))
     inventory['soc2'] = dict(sourcePage='soc2.html', sourceCommit='73751a123b24482169fbef2fc73ccd3bf64aa573', sourceHtmlSha256=hashlib.sha256(html.encode()).hexdigest(), workbookName=filename, workbookSha256=hashlib.sha256(workbook).hexdigest())
     (target / 'manifest.json').write_text(json.dumps(inventory, indent=2)+'\n')
-    for name in ['iso-27001', 'gdpr', 'common']:
+    for name in ['iso-27001', 'gdpr']:
         path = target / (name + '.json')
         doc = json.loads(path.read_text())
         doc['html'] = re.sub(r'<button disabled title="Scheduled after GDPR">(.*?)<span>SOC 2<small>Type I &amp; Type II · next</small></span></button>', r'<a href="/admin/ccl/soc2">\1<span>SOC 2<small>Type I &amp; Type II</small></span></a>', doc['html'], flags=re.S)
@@ -71,3 +71,6 @@ if (target / 'iso-27001.json').exists() and (target / 'soc2.json').exists():
 if (target / 'gdpr.json').exists() and (target / 'soc2.json').exists():
     import subprocess
     subprocess.run(['node', str(root / 'scripts/build-gdpr-editor.cjs')], check=True)
+
+# Consolidation packages after all framework editors.
+runpy.run_path(str(Path(__file__).with_name("build-common-ccl.py")))

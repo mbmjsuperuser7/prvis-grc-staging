@@ -1,0 +1,804 @@
+[
+  {
+    "id": "COMMON-001",
+    "task": "Separate conflicting security duties",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task3"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC5.1-02"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Separate conflicting security duties. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-002",
+    "task": "List company information and assets with their responsible owners",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task10"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC6.1-01"
+      }
+    ],
+    "rationale": "Shared implementation outcome: List company information and assets with their responsible owners. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-003",
+    "task": "Recover assets on personnel exit or role change",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task12"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC6.4-03"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Recover assets on personnel exit or role change. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-004",
+    "task": "Define who may access company information and systems",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task17"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC6.3-01"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Define who may access company information and systems. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-005",
+    "task": "Approve and grant access to company systems",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task20"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC6.3-02"
+      },
+      {
+        "framework": "gdpr",
+        "taskId": "Task20"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Approve and grant access to company systems. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-006",
+    "task": "Update system access when a person changes role",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task21"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC6.3-03"
+      },
+      {
+        "framework": "gdpr",
+        "taskId": "Task21"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Update system access when a person changes role. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-007",
+    "task": "Review system access and remove permissions no longer needed",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task22"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC6.3-04"
+      },
+      {
+        "framework": "gdpr",
+        "taskId": "Task22"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Review system access and remove permissions no longer needed. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-008",
+    "task": "Remove system access when a person leaves or access expires",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task23"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC6.2-02"
+      },
+      {
+        "framework": "gdpr",
+        "taskId": "Task23"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Remove system access when a person leaves or access expires. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-009",
+    "task": "Assess supplier information-security risks",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task24"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC9.2-02"
+      },
+      {
+        "framework": "gdpr",
+        "taskId": "Task201"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Assess supplier information-security risks. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-010",
+    "task": "Include security obligations in supplier contracts",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task25"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC9.2-03"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Include security obligations in supplier contracts. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-011",
+    "task": "Review supplier security performance",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task27"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC9.2-05"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Review supplier security performance. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-012",
+    "task": "Establish the security incident response capability",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task32"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC7.4-01"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Establish the security incident response capability. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-013",
+    "task": "Assess reported security events and decide whether to start incident response",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task33"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC7.3-01"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Assess reported security events and decide whether to start incident response. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-014",
+    "task": "Apply lessons from security incidents",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task35"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC7.5-03"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Apply lessons from security incidents. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-015",
+    "task": "Maintain accessible operating procedures",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task46"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC5.3-01"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Maintain accessible operating procedures. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-016",
+    "task": "Complete background checks appropriate to each job",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task47"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC1.4-02"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Complete background checks appropriate to each job. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-017",
+    "task": "Deliver security awareness and role-specific training",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task49"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC1.4-03"
+      },
+      {
+        "framework": "gdpr",
+        "taskId": "Task231"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Deliver security awareness and role-specific training. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-018",
+    "task": "Protect facilities against environmental and physical hazards",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task59"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-A1.2-01"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Protect facilities against environmental and physical hazards. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-019",
+    "task": "Sanitize equipment before disposal or reuse",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task69"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC6.5-01"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Sanitize equipment before disposal or reuse. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-020",
+    "task": "Apply approved security settings to company-managed devices",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task71"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC6.7-04"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Apply approved security settings to company-managed devices. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-021",
+    "task": "Deploy EDR/AV",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task77"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC6.8-02"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Deploy EDR/AV. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-022",
+    "task": "Investigate malware alerts and remove detected malware",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task78"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC6.8-03"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Investigate malware alerts and remove detected malware. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-023",
+    "task": "Check vendor security notices for company-managed hardware and software",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task79"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC7.1-03"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Check vendor security notices for company-managed hardware and software. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-024",
+    "task": "Scan company-managed computers and servers for vulnerabilities",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task80"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC7.1-04"
+      },
+      {
+        "framework": "gdpr",
+        "taskId": "Task80"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Scan company-managed computers and servers for vulnerabilities. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-025",
+    "task": "Install approved security patches on affected live systems",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task84"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC8.1-09"
+      },
+      {
+        "framework": "gdpr",
+        "taskId": "Task84"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Install approved security patches on affected live systems. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-026",
+    "task": "Approve standard security settings for company-managed systems",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task87"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC7.1-01"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Approve standard security settings for company-managed systems. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-027",
+    "task": "Back up company data and protect the backup copies",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task93"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-A1.2-02"
+      },
+      {
+        "framework": "gdpr",
+        "taskId": "Task93"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Back up company data and protect the backup copies. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-028",
+    "task": "Restore sample backups and check that recovered data works",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task94"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-A1.3-01"
+      },
+      {
+        "framework": "gdpr",
+        "taskId": "Task94"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Restore sample backups and check that recovered data works. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-029",
+    "task": "Collect and protect security logs",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task96"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC7.2-01"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Collect and protect security logs. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-030",
+    "task": "Configure detection of abnormal system activity",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task98"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC7.2-02"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Configure detection of abnormal system activity. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-031",
+    "task": "Investigate monitoring alerts",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task99"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC7.2-03"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Investigate monitoring alerts. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-032",
+    "task": "Enforce network segmentation",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task105"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC6.1-05"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Enforce network segmentation. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-033",
+    "task": "Encrypt protected information at rest",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task107"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC6.1-06"
+      },
+      {
+        "framework": "gdpr",
+        "taskId": "Task107"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Encrypt protected information at rest. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-034",
+    "task": "Encrypt protected information in transit",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task108"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC6.7-02"
+      },
+      {
+        "framework": "gdpr",
+        "taskId": "Task108"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Encrypt protected information in transit. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-035",
+    "task": "Manage cryptographic keys through their lifecycle",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task109"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC6.1-07"
+      },
+      {
+        "framework": "gdpr",
+        "taskId": "Task109"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Manage cryptographic keys through their lifecycle. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-036",
+    "task": "Define repeatable security risk assessment criteria",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task130"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC3.2-01"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Define repeatable security risk assessment criteria. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-037",
+    "task": "Define measurable security objectives and delivery plans",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task136"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC3.1-01"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Define measurable security objectives and delivery plans. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-038",
+    "task": "Perform scheduled and change-triggered security risk assessments",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task146"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC3.2-02"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Perform scheduled and change-triggered security risk assessments. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-039",
+    "task": "Verify corrective-action effectiveness",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task157"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-CC4.2-02"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Verify corrective-action effectiveness. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-040",
+    "task": "Delete information at the end of its authorized retention",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task89"
+      },
+      {
+        "framework": "gdpr",
+        "taskId": "Task89"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Delete information at the end of its authorized retention. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-041",
+    "task": "Correct inaccurate personal data in company records",
+    "sources": [
+      {
+        "framework": "gdpr",
+        "taskId": "Task161"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-P7.1-02"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Correct inaccurate personal data in company records. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-042",
+    "task": "Set retention periods for each personal-data category",
+    "sources": [
+      {
+        "framework": "gdpr",
+        "taskId": "Task162"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-P4.2-01"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Set retention periods for each personal-data category. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-043",
+    "task": "Record each person's consent and the notice they accepted",
+    "sources": [
+      {
+        "framework": "gdpr",
+        "taskId": "Task169"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-P2.1-02"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Record each person's consent and the notice they accepted. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-044",
+    "task": "Let people withdraw consent as easily as they gave it",
+    "sources": [
+      {
+        "framework": "gdpr",
+        "taskId": "Task170"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-P2.1-03"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Let people withdraw consent as easily as they gave it. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-045",
+    "task": "Verify a rights requester when reasonable identity doubts exist",
+    "sources": [
+      {
+        "framework": "gdpr",
+        "taskId": "GDPR176_2"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-P5.1-01"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Verify a rights requester when reasonable identity doubts exist. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-046",
+    "task": "Show privacy information where the company collects personal data",
+    "sources": [
+      {
+        "framework": "gdpr",
+        "taskId": "Task179"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-P1.1-01"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Show privacy information where the company collects personal data. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-047",
+    "task": "Collect and securely deliver the person's access-response package",
+    "sources": [
+      {
+        "framework": "gdpr",
+        "taskId": "Task182"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-P5.1-02"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Collect and securely deliver the person's access-response package. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-048",
+    "task": "Record the facts and impact of each personal-data breach",
+    "sources": [
+      {
+        "framework": "gdpr",
+        "taskId": "Task216"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-P6.3-01"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Record the facts and impact of each personal-data breach. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-049",
+    "task": "Respond to a privacy complaint involving the company",
+    "sources": [
+      {
+        "framework": "gdpr",
+        "taskId": "GDPR244_2"
+      },
+      {
+        "framework": "soc2",
+        "taskId": "SOC2-P8.1-01"
+      }
+    ],
+    "rationale": "Shared implementation outcome: Respond to a privacy complaint involving the company. Apply the union of the attached source acceptance criteria within each source scope; this is task reuse, not equivalence of framework requirements."
+  },
+  {
+    "id": "COMMON-050",
+    "task": "Obtain confidentiality commitments",
+    "sources": [
+      {
+        "framework": "iso-27001",
+        "taskId": "Task52"
+      },
+      {
+        "framework": "gdpr",
+        "taskId": "Task205"
+      }
+    ],
+    "rationale": "Obtain enforceable confidentiality commitments from the applicable personnel. Preserve GDPR personal-data handling scope and ISO review requirements; framework requirements remain distinct."
+  }
+]

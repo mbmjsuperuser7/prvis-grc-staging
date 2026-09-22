@@ -632,3 +632,20 @@ carry old completion, applicability or unverified history onto replacement tasks
 
 See [GDPR implementation and execution inventory](gdpr-editor.md) for the detailed
 migration, boundaries and verification record.
+
+
+## 21. Common controls page
+
+The Common Control Library uses the same framework page style with two tabs:
+**Common controls** and **Unique controls**. Rows are tasks; do not invent a new
+control hierarchy merely to consolidate them. Common rows show framework mappings
+and separate original task-number columns for ISO 27001, SOC 2 and GDPR. Unique
+rows show one Framework column and one Source column. Both retain ID/Description,
+search, filters, editing, history, columns and the common scrolling behaviour.
+
+Source references are derived from stable identities and remain read-only.
+Click-through source details retain the original acceptance, scope and evidence.
+Changed sources or common definitions require review, without automatically
+unmapping wording changes or propagating completion into framework/customer data.
+See [Common controls implementation](common-controls.md) for the exhaustive source
+partition, review workflow, server responsibilities and monthly client inventory.
