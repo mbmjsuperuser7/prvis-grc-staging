@@ -90,13 +90,13 @@ async function main() {
   claims = { sub: 'staff', realm_access: { roles: ['global_admin'] } };
   const commonResponse = await common.GET(request(''));
   const commonHtml = await commonResponse.text();
-  check(commonResponse.status === 200 && commonHtml.includes('<h1>Common controls</h1>'), 'common controls is a real landing page');
+  check(commonResponse.status === 200 && commonHtml.includes('<h1>Common tasks and controls</h1>'), 'common controls is a real landing page');
   check(!commonHtml.includes('const CATALOGUE=') && commonHtml.includes('consolidation is pending'), 'common page does not imply reviewed cross-framework mappings');
   new vm.Script(commonHtml.match(/<script>([\s\S]*?)<\/script>/)[1]); passed++;
   check(commonHtml.includes('nav-toggle') && commonHtml.includes('const theme ='), 'common navigation and theme controls retained');
   for (const framework of ['iso-27001', 'gdpr']) {
     const html = JSON.parse(fs.readFileSync(path.join(root, 'app/lib/ccl/approved', framework + '.json'))).html;
-    check(html.indexOf('Common controls</a>') < html.indexOf('Product plan</a>'), 'library tree precedes product plan');
+    check(html.indexOf('Common tasks and controls</a>') < html.indexOf('Product plan</a>'), 'library tree precedes product plan');
     check(!html.includes('Not connected in this catalogue release'), 'unwired navigation placeholders removed');
     check(!html.includes('</svg>Dark</button>') && !html.includes('</svg>Light</button>'), 'icon-only theme labels');
     check(html.includes('table-x-scroll') && html.includes('window.innerHeight-el.getBoundingClientRect().top'), 'viewport scrolling controls installed');
