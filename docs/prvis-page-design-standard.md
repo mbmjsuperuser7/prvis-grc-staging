@@ -128,7 +128,7 @@ small reference labels are not evidence of a completed accessibility audit.
 ## 5. Table structure and terminology
 
 **Decisions:**
-- Use **Id** instead of **Task number** as the column heading.
+- Use **ID** (uppercase) for the task identifier heading in every framework, including task-mapping views and results exports.
 - Use **Description** instead of **Task** as the descriptive column heading.
 - Keep the domain term **task** in navigation, counts and explanations where that
   is the actual entity. Do not introduce “work item” as a replacement term.
@@ -138,12 +138,12 @@ small reference labels are not evidence of a completed accessibility audit.
 - Meaningful business fields are editable by authorized users. Internal immutable
   identifiers and calculated counts are exceptions; do not imply they are editable.
 
-Default SOC 2 visible business columns: Id, Description, Requirement, Supporting
+Default SOC 2 visible business columns: ID, Description, Requirement, Supporting
 requirements, Type, Responsible role, Owner, Start date, End date, Status and Notes.
 Other fields can be exposed through Columns. The left selection column and right
 row actions serve the grid rather than becoming editable business fields.
 
-Reference initial widths: Id 115px (120px in mappings), Description 340px,
+Reference initial widths: ID 115px (120px in mappings), Description 340px,
 Requirement 155px, Supporting requirements 240px, Type 145px, Responsible role
 190px, Owner 180px, dates 150px, Status 165px and custom columns 200px. Requirements
 use code 150px and label 300px. These are defaults, not fixed constraints.
@@ -372,7 +372,7 @@ payloads in initial HTML. Avoid claiming fast loading without measurement.
 | Filter in a separate window/full drawer | Rejected; compact same-table dropdown |
 | Trigger beneath heading or far right | Beside heading text, same line |
 | Always-visible lens, including active filters | Hidden at rest; hover/focus/open/touch or shortcut exceptions |
-| Task number / Task column labels | Id / Description |
+| Task number / Task column labels | ID / Description |
 | Unexplained Reset | Scoped clearing with tooltip; keep edits/layout |
 | Editable appearance despite known lack of permission | Read-only UI plus server enforcement |
 | One generic admin error for session expiry and forbidden access | Distinct, actionable error states |
@@ -393,7 +393,7 @@ Before implementation, fill only the module-specific facts:
 | Data boundary | Staff, tenant, project or other explicit scope |
 | Roles/actions | Who may read/edit/delete/export, enforced on server |
 | Tabs | Necessary domain views; same tab styling |
-| Default columns | Id/Description where applicable; types, widths, derived exceptions |
+| Default columns | ID/Description where applicable; types, widths, derived exceptions |
 | Additional fields | Custom/hidden fields and search visibility |
 | Relationships | Traceability and delete/restore consequences |
 | Right-rail content | Relevant guidance and authoritative sources |
@@ -410,7 +410,7 @@ Do not rewrite the existing page merely to apply this documentation.
 
 Before marking a new page ready:
 - [ ] Consistent header, navigation, central spacing, tabs, rail and both themes.
-- [ ] Correct Id/Description labels and domain-specific wording.
+- [ ] Correct ID/Description labels and domain-specific wording.
 - [ ] Exactly one horizontal table scrollbar; wrapping and sticky/pinned headings work.
 - [ ] Hover/focus editing without pencils; suitable inputs and read-only derived fields.
 - [ ] Autosave and errors reflect server outcome; reload proves persistence.
@@ -549,7 +549,7 @@ identity, not deployment identity or comprehensive security verification.
 | Icon beside heading, not beneath | §7 | Dropdown placement distinguished from trigger placement |
 | Hide lens until hover | §7, §13 | Focus, touch, open and shortcut exceptions documented |
 | Explain Reset on hover | §7 | Exact clearing scope; saved data/layout retained |
-| Rename Task number / Task | §5 | Id / Description |
+| Rename Task number / Task | §5 | ID / Description |
 | Autosave and undo/save-cancel question | §6, §8 | Implemented interaction described; not unlimited undo |
 | Prevent edits when permission is absent | §6, §17 | Server enforcement plus honest UI state |
 | Excel shortcuts without slowing load | §10, §17 | No grid dependency; no unmeasured speed claim |

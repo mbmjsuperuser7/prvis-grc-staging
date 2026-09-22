@@ -29,6 +29,8 @@ for framework, page, filename in [
     html = html.replace('For offline cross-page navigation, keep both HTML files in the same folder.', 'Both framework views use the existing staff-protected application routes.')
     html = html.replace('Customer instance subtasks are excluded.', 'Staff catalogue preview; changes here do not update customer projects. Customer instance subtasks are excluded.')
     html = refine(html)
+    # Consistent task identifier heading across framework pages and CSV exports.
+    html = html.replace("'Task number'", "'ID'").replace("spec('number','Id',", "spec('number','ID',")
     workbook = base64.b64decode(json.loads(re.search(r'const WORKBOOK=("[A-Za-z0-9+/=]+");', html)[1]))
     (root / 'ccl' / filename).write_bytes(workbook)
     (target / f'{framework}.json').write_text(json.dumps(dict(html=html,workbookName=filename,sourceCommit=revision), ensure_ascii=False))

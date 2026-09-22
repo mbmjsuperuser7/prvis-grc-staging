@@ -69,7 +69,7 @@ async function ui(){let server=model.seed(catalogue);server.team=[{id:'vikas',na
   w.location.hash='tab:mappings';await tick();ok(d.querySelectorAll('#rows tr').length===190,'Mappings tab');
   w.location.hash='tab:scope';await tick();ok(!d.getElementById('scopeForm').hidden,'Scope tab');d.getElementById('scope_service').value='Shared service';await click('#saveScope');await tick();ok(server.scope.service==='Shared service','Shared scope edit');
   w.location.hash='tab:tasks';await tick();
-  ok(d.querySelector('[data-sort="number"]').textContent.trim()==='Id'&&d.querySelector('[data-sort="task"]').textContent.trim()==='Description','Renamed column headings');
+  ok(d.querySelector('[data-sort="number"]').textContent.trim()==='ID'&&d.querySelector('[data-sort="task"]').textContent.trim()==='Description','Renamed column headings');
   cell('status').click();d.getElementById('cellEditor').value='Blocked';d.getElementById('cellEditor').dispatchEvent(new w.Event('change'));await tick();ok(server.tasks[0].status==='Blocked','Status dropdown saves immediately on change');
   d.body.dispatchEvent(new w.KeyboardEvent('keydown',{key:'z',ctrlKey:true,bubbles:true}));await tick();ok(server.tasks[0].status==='Not started','Ctrl Z requests server-validated undo');
   d.body.dispatchEvent(new w.KeyboardEvent('keydown',{key:'L',ctrlKey:true,shiftKey:true,bubbles:true}));ok(d.body.classList.contains('show-column-filters'),'Ctrl Shift L reveals filters without data processing');
