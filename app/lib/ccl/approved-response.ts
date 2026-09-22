@@ -29,7 +29,7 @@ export function catalogueResponse(document: ApprovedDocument, framework: Approve
     .replace(/const STORE='prvis-(?:gdpr-)?task-workspace-v1'|const STORE='prvis-(?:gdpr|soc2)-workspace-v1'/, `const STORE=${JSON.stringify(store)}`)
     .replace('<strong>Local workspace</strong>', `<strong>${escapeHtml(identity.name || identity.preferred_username || 'PRVIS administrator')}</strong>`)
     .replace('Programme team assigned in tasks', 'Staff catalogue preview')
-  if (framework === 'soc2' || framework === 'iso-27001') {
+  if (framework === 'soc2' || framework === 'iso-27001' || framework === 'gdpr') {
     const match = html.match(/const CATALOGUE=([\s\S]*?);\s*const WORKBOOK=/)
     if (!match) throw new Error('Catalogue metadata missing')
     const source = JSON.parse(match[1])

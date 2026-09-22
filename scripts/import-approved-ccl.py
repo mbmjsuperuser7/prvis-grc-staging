@@ -66,3 +66,8 @@ if (target / 'soc2.json').exists():
 if (target / 'iso-27001.json').exists() and (target / 'soc2.json').exists():
     import subprocess
     subprocess.run(['node', str(root / 'scripts/build-iso27001-editor.cjs')], check=True)
+
+# GDPR uses the same server-backed editor style, with its own article model.
+if (target / 'gdpr.json').exists() and (target / 'soc2.json').exists():
+    import subprocess
+    subprocess.run(['node', str(root / 'scripts/build-gdpr-editor.cjs')], check=True)

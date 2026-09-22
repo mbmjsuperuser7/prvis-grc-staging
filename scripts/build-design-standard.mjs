@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { marked } = await import(pathToFileURL(process.env.MARKED_MODULE).href);
-const names = ['prvis-page-design-standard', 'soc2-editor', 'soc2-client-execution-inventory'];
+const names = ['prvis-page-design-standard', 'soc2-editor', 'soc2-client-execution-inventory', 'gdpr-editor'];
 const pages = {};
 for (const name of names) {
   const source = fs.readFileSync(path.join(root, 'docs', name + '.md'), 'utf8');

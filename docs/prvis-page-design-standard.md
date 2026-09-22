@@ -1,12 +1,17 @@
 # PRVIS page design standard — SOC 2 reference
 
-Version 1.1 · Decision record: 2026-09-22
+Version 1.2 · Decision record: 2026-09-22
 Reference page: https://grc.prvis.com/admin/ccl/soc2
 Restricted GRC page: https://grc.prvis.com/global-admin/design-standard
 Access: verified `global_admin` accounts only; PRVIS admin and tenant admin roles do not grant access.
 Implementation baseline: `edf007548519aae3cf6d07cab61b6a4ea06b2215`
 
 ## 1. Purpose and precedence
+
+Decision confirmed 2026-09-22: this is the default style for **all PRVIS GRC web
+pages**, including pages outside the control library. Apply it to every new page
+and whenever an existing page is enhanced. This does not mean unrelated existing
+pages have already been migrated.
 
 Use this document as the default specification when building subsequent PRVIS GRC
 pages. Reuse the SOC 2 visual shell and interaction patterns; adapt page content,
@@ -592,3 +597,38 @@ server deployment and live verification remain separate milestones.
 | Date | Audit amendment |
 | --- | --- |
 | 2026-09-22 | v1.1: added coding contract, source map, explicit OWASP/independent-review scope, conversation coverage matrix and restricted-page maintenance; narrowed storage and Vanta-evidence claims |
+
+
+## 20. GDPR adoption and framework boundaries
+
+GDPR adopts the same visual shell, typography, colours, spacing, table toolbar,
+inline editing, hover/focus filter buttons beside heading text, one native table
+scrolling container, column sizing, saved views, Reset explanation, keyboard
+shortcuts and auditable server saves as SOC 2 and ISO 27001. Use **ID** and
+**Description** as task headings in every framework.
+
+Preserve framework meaning when applying this style. GDPR retains Tasks, Articles,
+Applicability, Controls, Requirements and Task mappings. Its Controls view uses
+source requirements; it does not create an ISO-style Annex A control layer. GDPR
+applicability retains processing scope, responsible role, trigger, rationale,
+boundary and review date. SOC 2 examination types are not added to GDPR.
+
+Reference counts are 156 tasks, 188 source requirements, 99 article treatments,
+245 primary/supporting links and 29 retired combined tasks. These counts describe
+the approved source catalogue, not universal compliance thresholds. Existing
+source catalogue and workbook bytes remain intact. Structural validation is not
+proof of legal completeness or semantic relevance after a free-text edit.
+
+Server authority applies to search/filter/sort, validation, permissions, changes,
+undo, deletion/restoration, imports/exports and history. Browser code still handles
+rendering, input, focus, selection, sizing and requests. Never describe this as
+zero client code. Review the execution inventory at least monthly and whenever a
+change adds client data processing; record what remains and whether it can move
+to the server.
+
+Legacy browser backups require explicit import. Preserve split-task records as
+historical material and reassess replacement tasks separately. Do not silently
+carry old completion, applicability or unverified history onto replacement tasks.
+
+See [GDPR implementation and execution inventory](gdpr-editor.md) for the detailed
+migration, boundaries and verification record.
