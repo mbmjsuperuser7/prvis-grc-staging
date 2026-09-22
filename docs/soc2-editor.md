@@ -1,5 +1,8 @@
 # SOC 2 shared catalogue editor
 
+For new pages, follow [PRVIS page design standard](prvis-page-design-standard.md).
+It records the settled visual and interaction choices; this document describes the SOC 2 implementation.
+
 The SOC 2 staff page at `/admin/ccl/soc2` now edits a shared master catalogue.
 It uses the existing verified-session and `global_admin` gate. It does not grant
 customer or auditor accounts access to staff data or change customer projects.
