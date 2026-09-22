@@ -38,7 +38,7 @@ async function ui(){let server=model.seed(catalogue);server.team=[{id:'vikas',na
     w.HTMLElement.prototype.getClientRects=function(){return [{width:1200,height:600}];};
     w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;};
     w.URL.createObjectURL=()=> 'blob:test';w.URL.revokeObjectURL=()=>{};
-    w.fetch=async(url,options)=>{if(options?.method==='POST'){if(failNext){failNext=false;return {ok:false,json:async()=>({error:'Conflict: reload latest'})};}try{server=model.apply(server,JSON.parse(options.body),actor);}catch(e){return {ok:false,json:async()=>({error:e.message})};}}return {ok:true,json:async()=>({workspace:JSON.parse(JSON.stringify(server)),actor})};};
+    w.fetch=async(url,options)=>{if(options?.method==='POST'){if(failNext){failNext=false;return {ok:false,json:async()=>({error:'Conflict: reload latest'})};}try{server=model.apply(server,JSON.parse(options.body),actor);}catch(e){return {ok:false,json:async()=>({error:e.message})};}}return {ok:true,json:async()=>({workspace:JSON.parse(JSON.stringify(server)),actor,permissions:{canEdit:true}})};};
   }});const w=dom.window,d=w.document;const tick=()=>new Promise(r=>setTimeout(r,15));await tick();
   const click=s=>{const e=d.querySelector(s);assert(e,'Missing selector '+s);e.click();};
   const cell=k=>d.querySelector(`td[data-cell="${id}"][data-field="${k}"]`);
@@ -66,6 +66,12 @@ async function ui(){let server=model.seed(catalogue);server.team=[{id:'vikas',na
   w.location.hash='tab:requirements';await tick();ok(d.querySelectorAll('#rows tr').length===70,'Requirements tab');
   w.location.hash='tab:mappings';await tick();ok(d.querySelectorAll('#rows tr').length===190,'Mappings tab');
   w.location.hash='tab:scope';await tick();ok(!d.getElementById('scopeForm').hidden,'Scope tab');d.getElementById('scope_service').value='Shared service';click('#saveScope');await tick();ok(server.scope.service==='Shared service','Shared scope edit');
+  w.location.hash='tab:tasks';await tick();
+  ok(d.querySelector('[data-sort="number"]').textContent.trim()==='Id'&&d.querySelector('[data-sort="task"]').textContent.trim()==='Description','Renamed column headings');
+  cell('status').click();d.getElementById('cellEditor').value='Blocked';d.getElementById('cellEditor').dispatchEvent(new w.Event('change'));await tick();ok(server.tasks[0].status==='Blocked','Status dropdown saves immediately on change');
+  w.fetch=async()=>({ok:false,status:401,json:async()=>({code:'SESSION_REQUIRED',error:'Your session expired. Sign in again.'})});
+  await edit('task','Must not save without access');ok(!d.querySelector('td.editable')&&!d.querySelector('[data-delete]')&&d.getElementById('bulkEdit').disabled,'Access rejection locks cell editing and mutations');
+  cell('task').click();ok(!d.getElementById('cellEditor')&&server.tasks[0].task==='Edited inline','Read-only cells cannot open editor or save');
   ok(errors.length===0,'No runtime errors: '+errors.join('; '));dom.window.close();
 }
 ui().then(()=>console.log({passed:checks,coverage:'Server validation and history; real shipped editor DOM interactions with mocked API. Browser visual QA remains separate.'})).catch(e=>{console.error(e);process.exit(1);});

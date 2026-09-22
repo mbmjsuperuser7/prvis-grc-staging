@@ -12,7 +12,10 @@ const reply = (body: unknown, status = 200) => Response.json(body, { status, hea
 async function auth(req: NextRequest) {
   const claims = await claimsFromCookie(req.cookies.get(process.env.SESSION_COOKIE_NAME || 'prvis_session')?.value)
   const gate = requireStaffAccess(claims, ['global_admin'])
-  if (!gate.ok || typeof claims?.sub !== 'string' || !claims.sub) return { error: reply({ error: 'Global administrator access required.' }, gate.ok ? 403 : gate.status) }
+  if (!gate.ok || typeof claims?.sub !== 'string' || !claims.sub) {
+    const status = gate.ok ? 403 : gate.status
+    return { error: reply({ error: status === 401 ? 'Your session expired or could not be verified. Sign in again to edit.' : 'Your account does not have permission to edit this catalogue. Global administrator access required.', code: status === 401 ? 'SESSION_REQUIRED' : 'EDIT_FORBIDDEN', permissions: { canEdit: false } }, status) }
+  }
   return { actor: { subject: claims.sub, issuer: claims.iss || '', name: claims.name || claims.preferred_username || claims.sub } }
 }
 async function current() {
@@ -31,7 +34,7 @@ async function current() {
 }
 export async function GET(req: NextRequest) {
   const access = await auth(req); if (access.error) return access.error
-  try { const { workspace } = await current(); return reply({ workspace, actor: access.actor }) }
+  try { const { workspace } = await current(); return reply({ workspace, actor: access.actor, permissions: { canEdit: true } }) }
   catch { return reply({ error: 'Shared catalogue could not be loaded. Retry when the database is available.' }, 503) }
 }
 export async function POST(req: NextRequest) {
@@ -53,6 +56,6 @@ export async function POST(req: NextRequest) {
     try { next = apply(workspace, body, access.actor) } catch (e: any) { return reply({ error: e.message || 'Invalid change.' }, 400) }
     const result = await col.replaceOne({ _id: id, revision: workspace.revision }, { _id: id, ...next })
     if (result.matchedCount !== 1) return reply({ error: 'Another administrator saved changes. Reload before retrying; your edit was not saved.' }, 409)
-    return reply({ workspace: next, actor: access.actor })
+    return reply({ workspace: next, actor: access.actor, permissions: { canEdit: true } })
   } catch { return reply({ error: 'Save failed. The server could not confirm the change. Reload before retrying.' }, 503) }
 }
