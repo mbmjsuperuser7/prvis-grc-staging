@@ -1,6 +1,6 @@
 # PRVIS page design standard — SOC 2 reference
 
-Version 1.0 · Decision record: 2026-09-22
+Version 1.1 · Decision record: 2026-09-22
 Reference page: https://grc.prvis.com/admin/ccl/soc2
 Restricted GRC page: https://grc.prvis.com/global-admin/design-standard
 Access: verified `global_admin` accounts only; PRVIS admin and tenant admin roles do not grant access.
@@ -239,9 +239,11 @@ combine with OR. Selecting no values gives no matching rows. Display active filt
 summaries with individual removal actions and an intelligible empty-results state.
 Global search, top selectors and column filters apply together.
 
-This is the **agreed Excel-style pattern**, not an exact Vanta visual clone. The
-Vanta screenshot inspected in the conversation showed a separate filter bar above
-the table. Do not replace our settled pattern with that layout without a new request.
+This is the **agreed Excel-style pattern**, not an exact Vanta visual clone.
+The conversation records a Vanta screenshot comparison, but this guide does not
+retain the source screenshot and dated source URL. Treat that comparison as
+background, not independently reproducible evidence or a claim about current Vanta.
+Do not replace our settled pattern without a new request.
 
 ### Reset
 
@@ -349,7 +351,7 @@ applicable, query execution, filter/sort/search logic, data coercion and busines
 rules, imports/exports, persistence, history and undo decisions. Treat client inputs
 and client permission hints as untrusted. User-entered text is data, never code.
 
-Current pages do not read/write localStorage, sessionStorage, IndexedDB or offline
+The current SOC 2 editor does not read/write localStorage, sessionStorage, IndexedDB or offline
 caches. Temporary display data remains in memory/DOM; explicit downloads still save
 files when requested. Legacy browser-only previews were not silently deleted.
 
@@ -437,3 +439,156 @@ from evidence of another.
 | 2026-09-22 | Adopted this document as the reusable baseline for future page styling and interaction decisions |
 
 Future decisions should amend the relevant section and add a dated entry here.
+
+
+## 17. Coding decisions and implementation contract
+
+This section makes the existing SOC 2 implementation reusable without confusing its
+business rules with a shared component library. A shared table/component package has
+not been extracted merely by publishing this guide. The current editor is plain
+JavaScript embedded in a generated HTML document served by a Next.js Node route;
+React is not required to reproduce its appearance. Do not introduce a framework
+upgrade or client grid library solely to copy the styling.
+
+### Source map
+
+| Responsibility | Repository source |
+| --- | --- |
+| Browser events, rendering, focus, draft handling and transport | `app/lib/ccl/soc2/editor.js` |
+| Grid, filter, drawer and responsive styles | `app/lib/ccl/soc2/editor.css` |
+| Original page shell and generated editor document | `app/lib/ccl/approved/soc2.json` |
+| Assemble the editor into the approved document | `scripts/build-soc2-editor.cjs` |
+| Verified session and exact staff-role gate for document/workbook | `app/lib/ccl/serve-approved.ts` |
+| Private response headers, CSP and removal of seed/workbook from served HTML | `app/lib/ccl/approved-response.ts` |
+| Workspace API authorization, request checks and database coordination | `app/app/api/admin/ccl/soc2/workspace/route.ts` |
+| Search, filters, sorting, projection, options, preferences and CSV | `app/lib/ccl/soc2/query.cjs` |
+| Translate allowed actions into model changes | `app/lib/ccl/soc2/commands.cjs` |
+| State validation, identity invariants, history, restore and undo | `app/lib/ccl/soc2/model.cjs` |
+| Detailed maintenance and test commands | `docs/soc2-editor.md` |
+
+### Request and persistence rules
+
+1. Verify the session and required role before reading data or applying commands.
+   Derive actor subject/issuer from verified claims. Client-provided actors, roles,
+   organisation IDs or history cannot authorize or attribute a write.
+2. For the existing SOC 2 POST endpoint, require the configured public Origin,
+   `x-prvis-ccl: soc2-editor`, JSON content type and a streamed 4 MiB body limit.
+   These request checks supplement authorization; a custom header is not identity.
+3. Validate allowed actions, fields, types and the complete proposed state on the
+   server. Validate the whole bulk operation before any part is persisted.
+4. Require the current workspace revision. Write state and its new history together
+   using a revision-conditioned replacement. Return 409 for a stale edit; do not
+   silently retry a conflicting mutation with a newer revision.
+5. Report validation errors separately from permission/session errors and service
+   failures. A 503 or lost response cannot be presented as a successful save.
+   Retain correctable drafts and explain how to reload/retry.
+6. Keep shared master records separate from per-user preferences. SOC 2 uses
+   `prvis_system.ccl_soc2_workspaces`, key `soc2-staff-catalogue-v2`; preferences use
+   `ccl_soc2_preferences`, keyed by a hash of verified issuer and subject, with
+   independent revision checks. These names and the fixed key are SOC 2-specific.
+7. History is appended, including restorations and imports. Do not truncate it to
+   make a write fit. The current 12 MiB workspace limit rejects further growth;
+   separately paginated audit storage is a future scaling task, not completed work.
+8. Use private/no-store responses for protected content. Exclude unauthorized data
+   on the server before search, export and display. A hidden column or preview toggle
+   is not an access-control boundary.
+9. Escape text placed into HTML and keep entered text, search terms, command-like
+   strings and imported values as data. Never evaluate them as JavaScript or shell
+   commands. The SOC 2 CSP allows its shipped script hash and blocks inline handlers
+   and eval; the static guide route blocks all scripts.
+10. Generate exports and validate imports server-side. The source workbook remains
+    the original; CSV results reflect the current view; a backup is shared state.
+    Preserve server history and explain import impact before applying it.
+
+### Browser-state and performance rules
+
+Use transient memory for drafts and display state. Keep durable preferences server-side.
+Search and option search use 200ms debounce; preference writes use 250ms debounce
+and are serialized. Ignore stale query responses and avoid repainting over active
+cell edits. Busy/save guards prevent duplicate submissions. These timings are
+reference values, not performance guarantees.
+
+The API currently returns a workspace display snapshot as well as the grid
+projection. Thus browser data is broader than the visible rows. Smaller responses,
+pagination and on-demand detail retrieval remain candidates for the monthly review.
+Changes arrive on load or Reload; no real-time subscription is implemented.
+
+### Security review requirement
+
+The user's OWASP Top 10 and Mobile OWASP Top 10 concern is recorded explicitly:
+review applicable risks, minimize unnecessary browser execution/data exposure, and
+retain authoritative validation and decisions on the server. This does not mean
+all browser JavaScript or ordinary data entry is prohibited. Mobile-specific items
+must be assessed for applicability to this browser application; do not claim native
+mobile protections or certification from this guide.
+
+At least monthly, record the reviewed commit, browser functions and data exposed,
+why each remains local, server-side alternatives, evidence, decision, owner and next
+review date. Track security, latency, payload and accessibility consequences. Review
+new client execution when introduced as well. See the client execution inventory.
+An independent Claude/other-AI SOC 2 code review was discussed; no independent audit
+report or formal OWASP compliance result is established by this documentation audit.
+
+## 18. Conversation coverage audit
+
+Audit date: 2026-09-22. Scope: requirements visible in this conversation and the
+repository source at `d6e739c3ed35826ad2a7f9a53bc54400453aec77`. Local copies of the
+guide, editor JS/CSS, model, commands, query, workspace route and response handler
+were checked against GitHub blob hashes before this audit. This establishes source
+identity, not deployment identity or comprehensive security verification.
+
+| Conversation requirement / final decision | Guide coverage | Qualification |
+| --- | --- | --- |
+| Remove the duplicate horizontal scrollbar | §5, §15 | One horizontal grid scrollbar |
+| Hover/click editing without pen/pencil | §6 | Keyboard equivalent; immutable/derived exceptions explicit |
+| Adjustable column widths | §5, §9 | Pointer and keyboard; defaults recorded |
+| Add columns and delete rows | §5, §8–9 | Typed custom fields and recoverable deletion |
+| Every field searchable | §7 | Authorized hidden/custom fields included |
+| Record changes with old/new values | §8, §17 | Actor/time, append-only restoration |
+| Filter the same table, Excel-style | §7 | Compact anchored dropdown, not separate window |
+| Icon beside heading, not beneath | §7 | Dropdown placement distinguished from trigger placement |
+| Hide lens until hover | §7, §13 | Focus, touch, open and shortcut exceptions documented |
+| Explain Reset on hover | §7 | Exact clearing scope; saved data/layout retained |
+| Rename Task number / Task | §5 | Id / Description |
+| Autosave and undo/save-cancel question | §6, §8 | Implemented interaction described; not unlimited undo |
+| Prevent edits when permission is absent | §6, §17 | Server enforcement plus honest UI state |
+| Excel shortcuts without slowing load | §10, §17 | No grid dependency; no unmeasured speed claim |
+| Minimize client execution and retain server authority | §12, §17 | Actual remaining browser responsibilities listed |
+| Record browser code and review at least monthly | §12, §17 | Inventory and repeatable review record |
+| OWASP / Mobile OWASP concerns | §17 | Applicable-risk review requirement; no compliance claim |
+| Vanta research/screenshot comparison | §7, §13 | Final choices preserved; original research evidence not archived here |
+| Independent AI audit possibility | §17 | Discussed; completion not claimed |
+| Saving and Reset confirmed working | §1, §6–7 | User-confirmed; does not verify every other feature |
+| Reusable template for future pages | §1–17 | Module brief, source map and acceptance checks |
+| Restricted guide in GRC, Global admins only | Header, §19 | Separate route; no PRVIS/tenant admin role substitution |
+
+Documentation conclusion: every explicit style/coding requirement visible in this
+conversation has a destination in the guide. References such as “good suggestions”
+without their complete original suggestion list cannot establish additional hidden
+requirements. Unavailable older messages, source screenshots and unperformed live
+checks are not silently treated as verified. Source-derived enhancements such as
+pinning, saved views and discussions are implementation references, not separately
+proven user approvals of every detail.
+
+## 19. Restricted guide page and maintenance
+
+The guide is served within PRVIS GRC at `/global-admin/design-standard`, requiring
+verified `global_admin` plus a nonempty subject. PRVIS admin, tenant admin, org admin
+and other roles alone do not qualify. Supporting documents use the same gate.
+
+This reading page deliberately uses static HTML, native links/contents disclosure,
+OS-selected light/dark CSS and browser Find/Print, with no page JavaScript. It is not
+itself an interactive table showcase or a replacement reference for the SOC 2 theme
+switcher, layout and editing behaviour. Protected HTML is imported after the gate,
+not published as a public asset. See `docs/design-standard-page.md` for regeneration
+and route-test instructions.
+
+When decisions change, update the relevant section, record the change below, and
+regenerate `app/lib/design-standard/content.json` using
+`scripts/build-design-standard.mjs`. Commit both source and generated content.
+Publishing Markdown alone does not update the served page. Push, image build,
+server deployment and live verification remain separate milestones.
+
+| Date | Audit amendment |
+| --- | --- |
+| 2026-09-22 | v1.1: added coding contract, source map, explicit OWASP/independent-review scope, conversation coverage matrix and restricted-page maintenance; narrowed storage and Vanta-evidence claims |
