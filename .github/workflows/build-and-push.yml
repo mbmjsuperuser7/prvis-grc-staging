@@ -9,35 +9,66 @@ permissions:
   contents: read
   packages: write
 
+concurrency:
+  group: grc-image-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  IMAGE: ghcr.io/mbmjsuperuser7/prvis-grc
+
 jobs:
-  build-and-push:
-    runs-on: ubuntu-latest
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-
-      # Needed to build linux/arm64 on an amd64 GitHub runner -- without this,
-      # buildx can only target the runner's own architecture (amd64), which is
-      # exactly why the image published so far only ever ran on amd64 hosts
-      # and hard-crashed (exec format error) on the actual arm64 production host.
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build and push (multi-arch)
-        uses: docker/build-push-action@v5
+      - name: Build native ${{ matrix.arch }} image
+        uses: docker/build-push-action@v6
         with:
           context: .
           push: true
-          platforms: linux/amd64,linux/arm64
-          tags: |
-            ghcr.io/mbmjsuperuser7/prvis-grc:latest
-            ghcr.io/mbmjsuperuser7/prvis-grc:${{ github.sha }}
+          platforms: linux/${{ matrix.arch }}
+          tags: ${{ env.IMAGE }}:${{ github.sha }}-${{ matrix.arch }}
+          cache-from: type=gha,scope=grc-${{ matrix.arch }}
+          cache-to: type=gha,scope=grc-${{ matrix.arch }},mode=max
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish complete multi-architecture image
+        env:
+          REVISION: ${{ github.sha }}
+        run: |
+          docker buildx imagetools create --tag "$IMAGE:$REVISION" "$IMAGE:$REVISION-amd64" "$IMAGE:$REVISION-arm64"
+          docker buildx imagetools inspect "$IMAGE:$REVISION"
+      - name: Update latest only for current main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVISION: ${{ github.sha }}
+        run: |
+          current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [ "$current" = "$REVISION" ]; then
+            docker buildx imagetools create --tag "$IMAGE:latest" "$IMAGE:$REVISION"
+          fi
