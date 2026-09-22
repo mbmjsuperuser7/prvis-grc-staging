@@ -16,26 +16,26 @@ function load(file) {
   assert(!result.diagnostics?.some(d => d.category === ts.DiagnosticCategory.Error), 'Syntax: ' + file);
   const module = { exports: {} };
   const requireLocal = name => {
-    if (name === '@/lib/session') return { getSessionClaims: async () => claims };
+    if (name === '@/lib/session') return { claimsFromCookie: async () => claims };
     if (name === '@prvis/pbac') return load(path.join(root, 'app/packages/pbac/staff-access.ts'));
     if (name.startsWith('@/')) return load(path.join(root, 'app', name.slice(2) + '.ts'));
     if (name.startsWith('.')) { const resolved = path.resolve(path.dirname(file), name); return load(path.extname(resolved) ? resolved : resolved + '.ts'); }
     return require(name);
   };
-  vm.runInNewContext(result.outputText, { module, exports: module.exports, require: requireLocal, Response, Buffer, console, URL, process: { env: {} } }, { filename: file });
+  vm.runInNewContext(result.outputText, { module, exports: module.exports, require: requireLocal, Response, Headers, Buffer, console, URL, process: { env: {} } }, { filename: file });
   cache.set(file, module.exports); return module.exports;
 }
 async function main() {
   const { serveApprovedCatalogue } = load(path.join(root, 'app/lib/ccl/serve-approved.ts'));
   const { catalogueResponse } = load(path.join(root, 'app/lib/ccl/approved-response.ts'));
-  const request = suffix => ({ nextUrl: new URL('https://grc.prvis.com/admin/ccl/gdpr' + suffix) });
+  const request = suffix => ({ nextUrl: new URL('https://grc.prvis.com/admin/ccl/gdpr' + suffix), cookies: { get: () => undefined } });
   for (const identity of [null, { sub: 'customer', realm_access: { roles: ['org_admin'] } }, { sub: 'consultant', realm_access: { roles: ['consultant'] } }, { realm_access: { roles: ['global_admin'] } }]) {
     claims = identity;
     const document = await serveApprovedCatalogue(request(''), 'gdpr');
     if (identity === null) {
-      const login = new URL(document.headers.get('Location'));
-      check(document.status === 303 && login.origin === 'https://login.prvis.com' && login.pathname === '/login', 'invalid session uses central login');
-      check(login.searchParams.get('callbackUrl') === 'https://grc.prvis.com/admin/ccl/gdpr', 'login returns to catalogue');
+      check(document.status === 303 && new URL(document.headers.get('Location')).origin === 'https://login.prvis.com', 'invalid session redirects to central login');
+      check(document.headers.get('Set-Cookie').includes('Max-Age=0'), 'invalid cookie cleared before login');
+      check(new URL(document.headers.get('Location')).searchParams.get('callbackUrl') === 'https://grc.prvis.com/admin/ccl/gdpr', 'login returns to requested admin page');
     } else {
       check(document.status === 403 && !document.headers.has('Location'), 'insufficient role does not redirect to login');
       check((await document.text()).includes('global_admin staff role'), 'denial explains required role');
@@ -53,7 +53,7 @@ async function main() {
     check(response.headers.get('Content-Type').startsWith('text/html'), 'complete HTML response');
     check(html.startsWith('<!doctype html>') && !html.includes('<iframe'), 'direct page integration');
     check(html.includes('&lt;img src=x onerror=alert(1)&gt;') && !html.includes('<img src=x onerror=alert(1)>'), 'identity escaped');
-    check(html.includes('href="/control-library"') && html.includes('href="/admin/ccf/catalog"') && html.includes('href="/admin/product-plan"'), 'application navigation wired');
+    check(html.includes('href="/admin/ccl/common"') && html.includes('href="/admin/ccf/catalog"') && html.includes('href="/admin/product-plan"'), 'application navigation wired');
     check(!/href="(?:index|gdpr)\.html/.test(html), 'no offline navigation URLs');
     const other = await catalogueResponse(asset, framework, { sub: 'staff-2', iss: 'test-issuer' }).text();
     const key = text => text.match(/const STORE=([^;]+);/)[1];
@@ -101,6 +101,8 @@ async function main() {
     check(!html.includes('</svg>Dark</button>') && !html.includes('</svg>Light</button>'), 'icon-only theme labels');
     check(html.includes('table-x-scroll') && html.includes('window.innerHeight-el.getBoundingClientRect().top'), 'viewport scrolling controls installed');
   }
+  const retired = load(path.join(root, 'app/app/control-library/route.ts')).GET();
+  check(retired.status === 404 && !retired.headers.has('Location'), 'no redirect at non-admin library URL');
   const report = { passed, method: 'Actual route and response modules, real staff-role evaluator, mocked verified-session claims; shipped document syntax and workbook bytes', browserVisualQA: 'Pending', fullApplicationBuild: 'See GitHub build-and-push workflow for the pushed commit' };
   fs.mkdirSync(path.join(root, 'docs/validation'), { recursive: true });
   fs.writeFileSync(path.join(root, 'docs/validation/approved-ccl.json'), JSON.stringify(report, null, 2) + '\n');

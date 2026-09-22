@@ -1,5 +1,5 @@
 {
-  "passed": 66,
+  "passed": 68,
   "method": "Actual route and response modules, real staff-role evaluator, mocked verified-session claims; shipped document syntax and workbook bytes",
   "browserVisualQA": "Pending",
   "fullApplicationBuild": "See GitHub build-and-push workflow for the pushed commit"

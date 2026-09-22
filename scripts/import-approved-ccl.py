@@ -35,3 +35,5 @@ for framework, page, filename in [
     inventory[framework] = dict(sourcePage=page,sourceCommit=revision,sourceHtmlSha256=hashlib.sha256(original.encode()).hexdigest(),workbookName=filename,workbookSha256=hashlib.sha256(workbook).hexdigest())
 (target / 'manifest.json').write_text(json.dumps(inventory, indent=2)+'\n')
 print(json.dumps(inventory, indent=2))
+
+runpy.run_path(str(Path(__file__).with_name("build-common-ccl.py")))

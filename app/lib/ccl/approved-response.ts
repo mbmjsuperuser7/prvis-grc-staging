@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 
-export type ApprovedFramework = 'iso-27001' | 'gdpr'
+export type ApprovedFramework = 'iso-27001' | 'gdpr' | 'common'
 export type ApprovedDocument = { html: string; workbookName: string; sourceCommit: string }
 export type CatalogueIdentity = { sub: string; iss?: string; name?: string; preferred_username?: string }
 

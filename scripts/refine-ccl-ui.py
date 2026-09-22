@@ -20,4 +20,4 @@ def refine(html):
         new="${t.control?CATALOGUE.controlMappings.filter(m=>m[0]===t.control).map(m=>`<div>${tag('requirement',m[1],m[1]+' · '+m[2])}</div>`).join(''):tag('requirement',t.l2,t.l2+' · '+t.l2Title)}</td><td>${t.control?CATALOGUE.controlMappings.filter(m=>m[0]===t.control).map(m=>`<div title=\"${esc(m[4])}\">${esc(m[1])} · ${esc(m[3])}</div>`).join(''):'Direct requirement'}</td><td>${displayType(t)}"
         assert old in html
         html=html.replace(old,new).replace('${13+state.columns.length}','${14+state.columns.length}')
-    return html
+    return html.replace('/control-library', '/admin/ccl/common')
