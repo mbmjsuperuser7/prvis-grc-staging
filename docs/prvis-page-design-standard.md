@@ -2,6 +2,8 @@
 
 Version 1.0 · Decision record: 2026-09-22
 Reference page: https://grc.prvis.com/admin/ccl/soc2
+Restricted GRC page: https://grc.prvis.com/global-admin/design-standard
+Access: verified `global_admin` accounts only; PRVIS admin and tenant admin roles do not grant access.
 Implementation baseline: `edf007548519aae3cf6d07cab61b6a4ea06b2215`
 
 ## 1. Purpose and precedence
