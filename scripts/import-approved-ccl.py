@@ -4,7 +4,8 @@ Usage: python scripts/import-approved-ccl.py /path/to/prvis-grc-chatgpt
 Source revision: 638e922ed416cb13ffd5e04f11e0d97d5afbe419.
 """
 from pathlib import Path
-import base64, hashlib, json, re, sys
+import base64, hashlib, json, re, sys, runpy
+refine = runpy.run_path(str(Path(__file__).with_name("refine-ccl-ui.py")))["refine"]
 
 root = Path(__file__).resolve().parent.parent
 source = Path(sys.argv[1]).resolve()
@@ -27,6 +28,7 @@ for framework, page, filename in [
     html = html.replace('ISO and GDPR execution records are separate until backend integration.', 'Preview records are separate from customer projects and shared catalogue authoring.')
     html = html.replace('For offline cross-page navigation, keep both HTML files in the same folder.', 'Both framework views use the existing staff-protected application routes.')
     html = html.replace('Customer instance subtasks are excluded.', 'Staff catalogue preview; changes here do not update customer projects. Customer instance subtasks are excluded.')
+    html = refine(html)
     workbook = base64.b64decode(json.loads(re.search(r'const WORKBOOK=("[A-Za-z0-9+/=]+");', html)[1]))
     (root / 'ccl' / filename).write_bytes(workbook)
     (target / f'{framework}.json').write_text(json.dumps(dict(html=html,workbookName=filename,sourceCommit=revision), ensure_ascii=False))

@@ -82,6 +82,25 @@ async function main() {
   const library = fs.readFileSync(path.join(root, 'app/app/control-library/_Client.tsx'), 'utf8');
   check(library.includes('Open task catalogue') && library.includes('Download Excel') && library.includes('Object.entries(approvedFrameworks)'), 'library discovery and downloads');
   check(library.includes('href={`/frameworks/'), 'source inventories retained');
+  const common = load(path.join(root, 'app/app/admin/ccl/common/route.ts'));
+  claims = null;
+  check((await common.GET(request(''))).status === 303, 'common page requires verified session');
+  claims = { sub: 'customer', realm_access: { roles: ['org_admin'] } };
+  check((await common.GET(request(''))).status === 403, 'common page denies customer roles');
+  claims = { sub: 'staff', realm_access: { roles: ['global_admin'] } };
+  const commonResponse = await common.GET(request(''));
+  const commonHtml = await commonResponse.text();
+  check(commonResponse.status === 200 && commonHtml.includes('<h1>Common controls</h1>'), 'common controls is a real landing page');
+  check(!commonHtml.includes('const CATALOGUE=') && commonHtml.includes('consolidation is pending'), 'common page does not imply reviewed cross-framework mappings');
+  new vm.Script(commonHtml.match(/<script>([\s\S]*?)<\/script>/)[1]); passed++;
+  check(commonHtml.includes('nav-toggle') && commonHtml.includes('const theme ='), 'common navigation and theme controls retained');
+  for (const framework of ['iso-27001', 'gdpr']) {
+    const html = JSON.parse(fs.readFileSync(path.join(root, 'app/lib/ccl/approved', framework + '.json'))).html;
+    check(html.indexOf('Common controls</a>') < html.indexOf('Product plan</a>'), 'library tree precedes product plan');
+    check(!html.includes('Not connected in this catalogue release'), 'unwired navigation placeholders removed');
+    check(!html.includes('</svg>Dark</button>') && !html.includes('</svg>Light</button>'), 'icon-only theme labels');
+    check(html.includes('table-x-scroll') && html.includes('window.innerHeight-el.getBoundingClientRect().top'), 'viewport scrolling controls installed');
+  }
   const report = { passed, method: 'Actual route and response modules, real staff-role evaluator, mocked verified-session claims; shipped document syntax and workbook bytes', browserVisualQA: 'Pending', fullApplicationBuild: 'See GitHub build-and-push workflow for the pushed commit' };
   fs.mkdirSync(path.join(root, 'docs/validation'), { recursive: true });
   fs.writeFileSync(path.join(root, 'docs/validation/approved-ccl.json'), JSON.stringify(report, null, 2) + '\n');
