@@ -99,7 +99,7 @@ async function main() {
     check(html.indexOf('Common tasks and controls</a>') < html.indexOf('Product plan</a>'), 'library tree precedes product plan');
     check(!html.includes('Not connected in this catalogue release'), 'unwired navigation placeholders removed');
     check(!html.includes('</svg>Dark</button>') && !html.includes('</svg>Light</button>'), 'icon-only theme labels');
-    check(html.includes('table-x-scroll') && html.includes('window.innerHeight-el.getBoundingClientRect().top'), 'viewport scrolling controls installed');
+    check(framework === 'soc2' ? !html.includes('table-x-scroll') && html.includes('function fit()') : html.includes('table-x-scroll') && html.includes('window.innerHeight-el.getBoundingClientRect().top'), 'one native scrollbar for SOC 2; existing controls retained elsewhere');
   }
   const retired = load(path.join(root, 'app/app/control-library/route.ts')).GET();
   check(retired.status === 404 && !retired.headers.has('Location'), 'no redirect at non-admin library URL');
@@ -109,3 +109,4 @@ async function main() {
   console.log(report);
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });
+

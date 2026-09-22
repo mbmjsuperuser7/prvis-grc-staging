@@ -53,3 +53,9 @@ if soc2.exists():
         doc = json.loads(path.read_text())
         doc['html'] = re.sub(r'<button disabled title="Scheduled after GDPR">(.*?)<span>SOC 2<small>Type I &amp; Type II · next</small></span></button>', r'<a href="/admin/ccl/soc2">\1<span>SOC 2<small>Type I &amp; Type II</small></span></a>', doc['html'], flags=re.S)
         path.write_text(json.dumps(doc, ensure_ascii=False))
+
+# Apply the maintained SOC 2 editor after importing the source snapshot.
+if (target / 'soc2.json').exists():
+    import subprocess
+    subprocess.run(['node', str(root / 'scripts/build-soc2-editor.cjs')], check=True)
+
