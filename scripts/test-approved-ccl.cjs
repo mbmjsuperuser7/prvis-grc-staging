@@ -56,14 +56,19 @@ async function main() {
     check(html.includes('href="/admin/ccl/common"') && html.includes('href="/admin/ccf/catalog"') && html.includes('href="/admin/product-plan"'), 'application navigation wired');
     check(!/href="(?:index|gdpr)\.html/.test(html), 'no offline navigation URLs');
     const other = await catalogueResponse(asset, framework, { sub: 'staff-2', iss: 'test-issuer' }).text();
-    const key = text => text.match(/const STORE=([^;]+);/)[1];
-    check(key(html) !== key(other) && key(html).includes('prvis-ccl-preview:'), 'staff preview storage isolated');
-    check(!key(html).includes('staff-1'), 'storage identity hashed');
+    if (framework === 'soc2') {
+      check(!html.includes('localStorage') && !html.includes('const WORKBOOK='), 'SOC 2 data and persistence stay on server');
+      check(response.headers.get('Content-Security-Policy').includes('script-src-attr'), 'SOC 2 script execution restricted');
+    } else {
+      const key = text => text.match(/const STORE=([^;]+);/)[1];
+      check(key(html) !== key(other) && key(html).includes('prvis-ccl-preview:'), 'staff preview storage isolated');
+      check(!key(html).includes('staff-1'), 'storage identity hashed');
+    }
     const downloaded = await serveApprovedCatalogue(request('?download=workbook'), framework);
     check(downloaded.status === 200 && downloaded.headers.get('Content-Disposition').includes(asset.workbookName), 'workbook attachment');
     check(Buffer.from(await downloaded.arrayBuffer()).equals(fs.readFileSync(path.join(root, 'ccl', asset.workbookName))), 'download byte identity');
     const script = html.match(/<script>([\s\S]*)<\/script>/)[1]; new vm.Script(script); passed++;
-    const catalogue = JSON.parse(script.match(/const CATALOGUE=([\s\S]*?);\s*const WORKBOOK=/)[1]);
+    const catalogue = JSON.parse((framework === 'soc2' ? asset.html : script).match(/const CATALOGUE=([\s\S]*?);\s*const WORKBOOK=/)[1]);
     check(catalogue.tasks.length === (framework === 'soc2' ? 182 : framework === 'gdpr' ? 156 : 157), 'approved task count');
     if (framework === 'gdpr') {
       check(catalogue.tasks.every((t, i) => t.number === 'Task' + (i + 1)), 'GDPR local numbering');

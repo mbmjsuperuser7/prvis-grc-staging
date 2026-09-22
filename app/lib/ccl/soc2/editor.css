@@ -30,3 +30,4 @@
 @media(hover:none) and (pointer:coarse){.column-title .filter-button{opacity:1;pointer-events:auto}}
 
 .grid-readonly .editable{cursor:default}
+.show-column-filters .column-title .filter-button{opacity:1;pointer-events:auto}

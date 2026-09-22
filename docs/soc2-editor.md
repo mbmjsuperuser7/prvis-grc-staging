@@ -14,7 +14,7 @@ customer or auditor accounts access to staff data or change customer projects.
   primary requirement also updates the task category and group.
 - All four grids support per-column conditions, sorting, keyboard/pointer width
   adjustment, column visibility, ordering and pinning. Views retain search,
-  filters, widths and layout in the signed-in staff member's browser.
+  filters, widths and layout in server-side preferences scoped to the verified staff identity.
 - Search covers displayed and hidden fields, custom values and task discussions.
   Auditor preview excludes private custom fields and internal discussions from
   search and export. Source-workbook download remains the original approved
@@ -54,10 +54,40 @@ before retrying a stale revision. History is never truncated. A 12 MiB workspace
 limit rejects further writes explicitly; very long-lived large catalogues will
 need a separately paginated audit-event collection before reaching this limit.
 
-Previous browser-only previews remain untouched. Previous browser data can be
-exported or explicitly imported into the shared catalogue. Backups import values
-and append genuine server-authored changes; imported history and comments never
-replace server history/discussions. Imports affect all staff catalogue users.
+The current editor never reads or writes localStorage, sessionStorage, IndexedDB,
+or an offline cache. Old browser-only previews from earlier releases remain
+untouched, but their reader/import button is removed; this release does not silently
+delete potentially unsaved legacy work. Previously exported backups can be uploaded.
+The browser transports file text; parsing, migration and validation run on the server.
+Imports append server-authored history and never replace history or discussions.
+
+## Server/browser boundary
+
+The browser handles DOM rendering, input capture, focus, selection, column drag
+feedback and request transport. Input is text/data, never executable source. Search,
+column filtering, option search, natural sorting, counts, mapping promotion/deletion,
+bulk commands, typed coercion, import parsing/migration, export formatting and undo
+validation execute on the server. History and notification queries execute there too.
+Display data necessarily exists temporarily in browser memory/DOM. This is not a
+zero-JavaScript page and does not prevent an authorized user saving visible data.
+Explicit exports still download files at the user's request.
+
+Preferences live in `ccl_soc2_preferences`, keyed by a SHA-256 of verified issuer
+and subject; client-supplied identities are ignored. Revisions prevent competing
+tabs overwriting preferences. Search and filter-value inputs debounce at 200 ms;
+preference writes debounce at 250 ms and serialize. Stale query responses cannot
+replace later results or a cell being edited. No additional client dependency is used.
+The served SOC 2 HTML omits the full seed catalogue and workbook; those remain on
+the server for initialization and explicit workbook download. CSP permits only the
+shipped script hash, denies inline handlers/eval, and restricts connections to self.
+Preview redaction excludes private custom fields and internal comments on the server.
+This remains a staff preview, not an external auditor authorization mechanism.
+
+Ctrl+Shift+L reveals/hides filter controls; Alt+Down opens a focused column filter;
+F2 edits the focused cell. Ctrl/Cmd+Z outside form fields requests undo of the last
+saved batch. The server checks ownership and later field changes before undoing;
+inside input fields the browser's native text undo is preserved. Browser-reserved
+shortcuts may take priority. Persistent history provides older-value restoration.
 
 ## Build and validation
 
@@ -69,12 +99,13 @@ Test commands (install test-only dependencies outside the app if necessary):
 
 ```sh
 npm install --prefix /tmp/prvis-ccl-tests jsdom@26.1.0 typescript@5.4.5
-JSDOM_MODULE=/tmp/prvis-ccl-tests/node_modules/jsdom node scripts/test-soc2-editor.cjs
+JSDOM_MODULE=/tmp/prvis-ccl-tests/node_modules/jsdom TYPESCRIPT_MODULE=/tmp/prvis-ccl-tests/node_modules/typescript node scripts/test-soc2-editor.cjs
 TYPESCRIPT_MODULE=/tmp/prvis-ccl-tests/node_modules/typescript node scripts/test-soc2-api.cjs
+TYPESCRIPT_MODULE=/tmp/prvis-ccl-tests/node_modules/typescript node scripts/test-soc2-server.cjs
 ```
 
 The editor tests run the actual generated document in a DOM runtime with a
-mocked API backed by the real validation/mutation model. API tests execute the
+real API route with mocked verified claims and MongoDB collections. API tests execute the
 actual route with mocked session verification, role gate and MongoDB operations.
 They cover input validation, attribution, restore, all-or-nothing batches,
 conflicts, permissions, CSRF-origin checks, failure reporting and size limits.

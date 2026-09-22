@@ -25,9 +25,21 @@ export function catalogueResponse(document: ApprovedDocument, framework: Approve
   // Staff preview records must not carry across identities sharing a browser.
   const identityKey = createHash('sha256').update(`${identity.iss || ''}|${identity.sub}`).digest('hex')
   const store = `prvis-ccl-preview:${framework}:${identityKey}`
-  const html = document.html
+  let html = document.html
     .replace(/const STORE='prvis-(?:gdpr-)?task-workspace-v1'|const STORE='prvis-(?:gdpr|soc2)-workspace-v1'/, `const STORE=${JSON.stringify(store)}`)
     .replace('<strong>Local workspace</strong>', `<strong>${escapeHtml(identity.name || identity.preferred_username || 'PRVIS administrator')}</strong>`)
     .replace('Programme team assigned in tasks', 'Staff catalogue preview')
+  if (framework === 'soc2') {
+    const match = html.match(/const CATALOGUE=([\s\S]*?);\s*const WORKBOOK=/)
+    if (!match) throw new Error('Catalogue metadata missing')
+    const source = JSON.parse(match[1])
+    const publicData = { metadata: { tscSource: source.metadata.tscSource, dcSource: source.metadata.dcSource }, types: [...new Set(source.tasks.map((t: any) => t.type))] }
+    html = html.replace(/const CATALOGUE=[\s\S]*?;\s*const WORKBOOK="[A-Za-z0-9+/=]+";/, `const CATALOGUE=${JSON.stringify(publicData).replace(/</g, '\\u003c')};`)
+    const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1]
+    if (!script) throw new Error('Editor script missing')
+    const hash = createHash('sha256').update(script).digest('base64')
+    return new Response(html, { headers: { ...privateHeaders, 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': `default-src 'self'; script-src 'sha256-${hash}'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'; form-action 'self'` } })
+  }
   return new Response(html, { headers: { ...privateHeaders, 'Content-Type': 'text/html; charset=utf-8' } })
 }
+

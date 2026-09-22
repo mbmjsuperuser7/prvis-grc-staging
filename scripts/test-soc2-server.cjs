@@ -1,0 +1,32 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto');
+const {seed,apply}=require('../app/lib/ccl/soc2/model.cjs'),{query,options,preferences,csv}=require('../app/lib/ccl/soc2/query.cjs'),{command}=require('../app/lib/ccl/soc2/commands.cjs'),{harness}=require('./soc2-test-harness.cjs');
+const doc=require('../app/lib/ccl/approved/soc2.json'),catalogue=JSON.parse(doc.html.match(/const CATALOGUE=([\s\S]*?);\s*const WORKBOOK=/)[1]);
+const actor={subject:'staff-1',issuer:'issuer',name:'Staff'},other={subject:'staff-2',issuer:'issuer',name:'Other'};let s=seed(catalogue),checks=0;function ok(v,msg){assert(v,msg);checks++;}
+const first=s.tasks[0].id;const edit=(field,value)=>({action:'cell',tab:'tasks',key:first,field,value,revision:s.revision});
+s=apply(s,command(s,edit('status','Blocked'),actor),actor);ok(s.tasks[0].status==='Blocked','Server interprets cell commands');const batch=s.history.at(-1).batch;
+assert.throws(()=>command(s,{action:'undo',batch},other),/cannot be undone/);checks++;
+s=apply(s,command(s,{action:'undo',batch,revision:s.revision},actor),actor);ok(s.tasks[0].status==='Not started'&&s.history.length===2,'Server undo appends history');
+assert.throws(()=>command(s,{action:'undo',batch},actor),/later change/);checks++;
+ok(query(s,{settings:{filters:{status:{op:'eq',value:'Not started'}}}}).rows.length===182,'Server exact filter');
+ok(query(s,{settings:{filters:{number:{op:'in',values:[]}}}}).rows.length===0,'Empty set means no rows');
+ok(options(s,{key:'number',optionSearch:'Task182'}).length===1,'Server option search');
+ok(query(s,{search:'Task182'}).rows.length===1,'Server keyword search');
+ok(query(s,{settings:{sort:{key:'number',direction:-1}}}).rows[0].data.number==='Task182','Server natural numeric sorting');
+s.tasks[0].custom.notes='Private secret';ok(query(s,{search:'Private secret'}).rows.length===1&&query(s,{search:'Private secret',preview:true}).rows.length===0,'Preview searches exclude private fields');
+assert.throws(()=>preferences(s,JSON.parse('{"tabs":{"tasks":{"filters":{"__proto__":{"op":"eq","value":"x"}}}},"saved":[]}')),/Unknown column/);checks++;
+assert.throws(()=>query(s,{settings:{filters:{task:{op:'$where',value:'process.exit()'}}}}),/Invalid filter/);checks++;
+ok(query(s,{search:'<script>alert(1)</script>'}).rows.length===0,'Input is literal text');
+s.tasks[0].task='=HYPERLINK("https://example.org")';ok(csv(s,{search:'Task1'}).includes("'=HYPERLINK"),'Server export protects CSV formula cells');
+async function main(){const h=harness(s);const send=async body=>h.fetch('',{method:'POST',headers:{'content-type':'application/json','x-prvis-ccl':'soc2-editor'},body:JSON.stringify(body)});
+let r=await send({action:'preferences',preferenceRevision:0,preferences:{tabs:{},saved:[{name:'Mine',tab:'tasks',settings:{},q:'private query'}]}});ok(r.status===200,'Preferences stored by verified actor');
+h.claims={...h.claims,sub:'staff-2'};r=await h.fetch('');ok((await r.json()).preferences.saved.length===0,'Preferences isolated by identity');
+h.claims={...h.claims,sub:'staff-1'};r=await h.fetch('');ok((await r.json()).preferences.saved[0].name==='Mine','Preferences reload from server');
+r=await send({action:'preferences',preferenceRevision:0,preferences:{tabs:{},saved:[]}});ok(r.status===409,'Concurrent preference update cannot overwrite');
+r=await send({action:'query',query:{preview:true}});const body=await r.json();ok(!JSON.stringify(body).includes('Private secret')&&body.workspace.history.length===0,'Preview redaction occurs on server');
+h.claims=null;r=await send({action:'query',query:{}});ok(r.status===401,'Query requires authentication');r=await send({action:'export',format:'backup'});ok(r.status===401,'Export requires authentication');
+const ts=require(process.env.TYPESCRIPT_MODULE||'typescript'),m={exports:{}};const src=fs.readFileSync(require('node:path').join(__dirname,'../app/lib/ccl/approved-response.ts'),'utf8');vm.runInNewContext(ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{module:m,exports:m.exports,Response,Headers,Buffer,Uint8Array,require});const page=m.exports.catalogueResponse(doc,'soc2',{sub:'staff-1'}),html=await page.text(),script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+ok(!html.includes('const WORKBOOK=')&&!html.includes('localStorage')&&!html.includes('indexedDB')&&!html.includes('sessionStorage'),'No embedded workbook or persistent browser storage code');
+ok(page.headers.get('content-security-policy').includes("'sha256-"+crypto.createHash('sha256').update(script).digest('base64')+"'"),'CSP authorizes only shipped script');
+ok(html.length<doc.html.length/2,'Served page omits catalogue and workbook payload');
+console.log({passed:checks,coverage:'Server queries, literal input, exports, actor-owned undo, preference isolation and conflicts, preview redaction, authentication and shipped CSP.'});}
+main().catch(e=>{console.error(e);process.exit(1)});
