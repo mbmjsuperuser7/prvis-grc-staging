@@ -7,7 +7,7 @@ import { privateHeaders } from '@/lib/ccl/approved-response'
 const { currentSources, digest } = require('@/lib/ccl/common/sources.cjs')
 const { query, options, preferences, csv } = require('@/lib/ccl/common/query.cjs')
 const { command } = require('@/lib/ccl/common/commands.cjs')
-const { seed, apply } = require('@/lib/ccl/common/model.cjs')
+const { seed, apply, upgrade } = require('@/lib/ccl/common/model.cjs')
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 const id = 'common-staff-catalogue-v2'
@@ -31,9 +31,16 @@ async function current() {
     try { await col.insertOne({ _id: id, ...workspace }) } catch (e: any) { if (e.code !== 11000) throw e }
     doc = await col.findOne({ _id: id })
   }
-  const { _id, ...workspace } = doc
+  const { _id, ...savedWorkspace } = doc
+  let workspace = savedWorkspace
   workspace.sourceCatalogue = await currentSources(getSystemCollection)
   workspace.sourceRevision = digest(workspace.sourceCatalogue.map((s: any) => [s.key, s.signature]))
+  if(workspace.candidateVersion!==1){
+    workspace=upgrade(workspace)
+    const migrated={...workspace};delete migrated.sourceCatalogue;delete migrated.sourceRevision
+    const result=await col.replaceOne({_id:id,revision:savedWorkspace.revision},{_id:id,...migrated})
+    if(result.matchedCount!==1)throw Error('Migration conflict; reload')
+  }
   return { col, workspace }
 }
 async function prefs(actor: any) {
@@ -49,6 +56,8 @@ function response(workspace: any, actor: any, q: any = {}) {
   display.history = []; display.comments = []
   for (const r of display.requirements) r.mappedTasks = workspace.tasks.filter((t: any) => !t.deleted && (t.primary === r.id || t.supporting.some((m: any) => m.ref === r.id))).map((t: any) => ({ number: t.number, task: t.task, relationship: t.primary === r.id ? 'Primary' : 'Supporting' }))
   if (q.preview === true) {
+    display.candidates=[]
+    display.tasks=display.tasks.filter((t: any)=>!t.superseded)
     display.columns = display.columns.filter((c: any) => c.auditor)
     const ids = new Set(display.columns.map((c: any) => c.id))
     for (const row of [...display.tasks, ...display.requirements]) row.custom = Object.fromEntries(Object.entries(row.custom).filter(([k]) => ids.has(k)))
@@ -96,7 +105,7 @@ export async function POST(req: NextRequest) {
         return new Response(backup ? JSON.stringify(workspace, null, 2) : csv(workspace, body.query), { headers: { ...privateHeaders, 'Content-Type': backup ? 'application/json' : 'text/csv;charset=utf-8', 'Content-Disposition': `attachment; filename="CCL-${backup ? 'backup.json' : 'results.csv'}"` } })
       }
       if (body.action === 'history') {
-        if (!['tasks', 'requirements', 'scope'].includes(body.entity) || typeof body.search !== 'string' || body.search.length > 1000) throw Error('Invalid history query.')
+        if (!['tasks', 'requirements', 'scope', 'candidates'].includes(body.entity) || typeof body.search !== 'string' || body.search.length > 1000) throw Error('Invalid history query.')
         const list = workspace.history.filter((h: any) => h.entity === body.entity && h.recordId === body.id && JSON.stringify(h).toLowerCase().includes(body.search.toLowerCase())).reverse()
         return reply({ history: list })
       }

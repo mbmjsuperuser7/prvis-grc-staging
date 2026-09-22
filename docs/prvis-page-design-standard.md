@@ -649,3 +649,22 @@ Changed sources or common definitions require review, without automatically
 unmapping wording changes or propagating completion into framework/customer data.
 See [Common controls implementation](common-controls.md) for the exhaustive source
 partition, review workflow, server responsibilities and monthly client inventory.
+
+
+## 22. Candidate common-task workflow
+
+The Common controls page now has a third tab, **Candidate common tasks**.
+Commonality uses task type plus action, target and expected result. Scope,
+populations, frequency and evidence remain implementation parameters.
+
+Server matching proposes candidates with an explanation. Admins can manually add
+or edit the structured definition and source mappings, discuss it, and explicitly
+approve/reject with a recorded reason. Approval moves the task into Common controls;
+the proposal and discussion remain under Reviewed candidates. Previous provisional
+static mappings require approval and are preserved in Archived mappings.
+
+Use the same table style. Coupled proposal fields use Save/Cancel in the details
+panel. Source references and review-state transitions are derived/controlled;
+they cannot be changed by typing a status. Preserve audit history and source
+coverage during promotion. See [Candidate matching and approval](candidate-common-tasks.md)
+for matching limits, migration rules and the client execution inventory.

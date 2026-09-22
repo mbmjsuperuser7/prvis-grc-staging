@@ -6,7 +6,7 @@ const text = (v, max=16000) => typeof v === 'string' && v.length <= max;
 const statuses = ['Not started','In progress','Blocked','Implemented'];
 const decisions = ['Not assessed','Applicable','Provider operated','Not applicable'];
 const categories = ['Cross-framework'];
-const taskFields = ['number','task','mappingRationale','type','role','method','evidence','acceptance','applicability','trigger','owner','start','end','status','evidenceNotes','decision','rationale','deleted'];
+const taskFields = ['number','task','action','target','result','mappingRationale','type','role','method','evidence','acceptance','applicability','trigger','owner','start','end','status','evidenceNotes','decision','rationale','deleted'];
 const requirementFields = ['code','label','role','category','family','group','source','deleted'];
 const scopeFields = ['service'];
 function fail(message) { throw new Error(message); }
@@ -14,13 +14,13 @@ const {approvedSources,sourceKey,digest}=require('./sources.cjs');
 const groups=require('./groups.json');
 function seed() {
  const sources=approvedSources(),used=new Set(),tasks=[];let uniqueIndex=0;
- const make=(id,title,links,rationale)=>({id,number:id,task:title,type:'Task',role:'',method:'',evidence:'See source task evidence requirements.',acceptance:'Meet every linked source acceptance criterion in its applicable scope. Retain source-specific evidence.',applicability:'Assess each source framework and task scope separately.',trigger:'Use each source task trigger and evidence period.',mappingRationale:rationale,owner:'',start:'',end:'',status:'Not started',evidenceNotes:'',decision:'Not assessed',rationale:'',custom:{},deleted:false,sources:links.map(l=>({framework:l.framework,taskId:l.taskId})),reviewedSources:Object.fromEntries(links.map(l=>[sourceKey(l),sources.find(x=>x.key===sourceKey(l))?.signature])),reviewNote:''});
+ const make=(id,title,links,rationale)=>({id,number:id,task:title,action:'',target:'',result:'',type:'Task',role:'',method:'',evidence:'See source task evidence requirements.',acceptance:'Meet every linked source acceptance criterion in its applicable scope. Retain source-specific evidence.',applicability:'Assess each source framework and task scope separately.',trigger:'Use each source task trigger and evidence period.',mappingRationale:rationale,owner:'',start:'',end:'',status:'Not started',evidenceNotes:'',decision:'Not assessed',rationale:'',custom:{},deleted:false,sources:links.map(l=>({framework:l.framework,taskId:l.taskId})),reviewedSources:Object.fromEntries(links.map(l=>[sourceKey(l),sources.find(x=>x.key===sourceKey(l))?.signature])),reviewNote:''});
  for(const g of groups){if(new Set(g.sources.map(x=>x.framework)).size<2)throw Error('Common group needs distinct frameworks.');for(const l of g.sources){const key=sourceKey(l);if(used.has(key)||!sources.some(s=>s.key===key))throw Error('Invalid or duplicate common source: '+key);used.add(key);}tasks.push(make(g.id,g.task,g.sources,g.rationale));}
  for(const source of sources)if(!used.has(source.key)){const t=make('UNIQUE-'+source.framework+'-'+source.taskId,source.task,[source],'No shared implementation mapping has been established with another supported framework.');t.number='UNIQUE-'+String(++uniqueIndex).padStart(3,'0');t.type=source.type;t.role=source.role;t.method=source.method;t.evidence=source.evidence;t.acceptance=source.acceptance;t.applicability=source.applicability;t.trigger=source.trigger;tasks.push(t);}
  for(const t of tasks)t.reviewedDefinition=definition(t);
  return {version:2,revision:0,catalogue:digest({groups,sources:sources.map(s=>[s.key,s.signature])}),tasks,requirements:[],sourceCatalogue:sources,columns:[{id:'notes',title:'Notes',type:'text',description:'',auditor:false,options:[]}],team:[],scope:{service:''},history:[],comments:[]};
 }
-const definition=t=>digest([t.task,t.acceptance,t.applicability,t.trigger,t.mappingRationale]);
+const definition=t=>digest([t.task,t.action,t.target,t.result,t.acceptance,t.applicability,t.trigger,t.mappingRationale]);
 function sourceState(s,t){const linked=t.sources.map(l=>s.sourceCatalogue.find(x=>x.key===sourceKey(l)));return linked.some(x=>!x||x.deleted)?'Source unavailable':(t.reviewedDefinition!==definition(t)||linked.some(x=>t.reviewedSources[x.key]!==x.signature))?'Review required':'Current';}
 function validDate(v) { return v === '' || text(v,10) && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v)) && new Date(v).toISOString().slice(0,10)===v; }
 function validate(s) {
@@ -44,7 +44,7 @@ function validate(s) {
   for(const t of s.tasks) {
     if(taskFields.filter(k=>!['supporting','deleted'].includes(k)).some(k=>!text(t[k]))||!t.number.trim()||!t.task.trim()||typeof t.deleted!=='boolean') fail('Invalid task fields.');
     if(!Array.isArray(t.sources)||!t.sources.length||!t.reviewedSources)fail('Source mappings required.');
-    for(const l of t.sources){const key=sourceKey(l);if(seen.has(key)||!s.sourceCatalogue.some(x=>x.key===key))fail('Source tasks must appear exactly once.');seen.add(key);}
+    for(const l of t.sources){if(t.superseded)continue;const key=sourceKey(l);if(seen.has(key)||!s.sourceCatalogue.some(x=>x.key===key))fail('Source tasks must appear exactly once.');seen.add(key);}
     if(!statuses.includes(t.status)||!decisions.includes(t.decision)) fail('Invalid status, applicability or category.');
     if(t.owner&&!s.team.some(p=>p.id===t.owner)) fail('Choose an existing team member.');
     if(!validDate(t.start)||!validDate(t.end)||t.start&&t.end&&t.end<t.start) fail('End date must be on or after a valid start date.');
@@ -74,7 +74,7 @@ function apply(current, request, actor) {
     if(!safe(field))fail('Invalid field.');
     if(entity==='scope') {if(!scopeFields.includes(field))fail('Unknown scope field.');audit(entity,'scope',field,s.scope[field],value);s.scope[field]=clone(value);return;}
     if(!['tasks','requirements'].includes(entity)) fail('Unknown record type.');
-    const row=s[entity].find(r=>r.id===id);if(!row)fail('Record not found.');if(field==='status'&&value==='Implemented'&&sourceState(s,row)!=='Current')fail('Review changed source tasks before marking this row Implemented.');
+    const row=s[entity].find(r=>r.id===id);if(!row)fail('Record not found.');if(row.superseded)fail('Archived source rows are preserved for history and cannot be restored or edited.');if(field==='status'&&value==='Implemented'&&sourceState(s,row)!=='Current')fail('Review changed source tasks before marking this row Implemented.');
     const custom=field.startsWith('custom_');
     if(custom){const key=field.slice(7);if(!safe(key)||!s.columns.some(c=>c.id===key))fail('Unknown custom column.');audit(entity,id,field,row.custom[key]??'',value);row.custom[key]=clone(value);}
     else {if(!(entity==='tasks'?taskFields:requirementFields).includes(field))fail('This field is derived or immutable.');audit(entity,id,field,row[field],value);row[field]=clone(value);
@@ -83,7 +83,7 @@ function apply(current, request, actor) {
     }
   }
   if(request.action==='reviewSources') {
-    const row=s.tasks.find(t=>t.id===request.id);if(!row||!text(request.note,4000)||!request.note.trim())fail('Record why these source outcomes can be combined.');
+    const row=s.tasks.find(t=>t.id===request.id);if(!row||row.superseded||!text(request.note,4000)||!request.note.trim())fail('Record why these source outcomes can be combined.');
     if(request.sourceRevision!==digest(s.sourceCatalogue.map(x=>[x.key,x.signature])))fail('Sources changed while reviewing. Reload first.');
     const links=row.sources.map(l=>s.sourceCatalogue.find(x=>x.key===sourceKey(l)));if(links.some(x=>!x||x.deleted))fail('Resolve unavailable source tasks before approving the mapping.');
     const next=Object.fromEntries(links.map(x=>[x.key,x.signature]));audit('tasks',row.id,'reviewedSources',row.reviewedSources,next);audit('tasks',row.id,'reviewNote',row.reviewNote,request.note);row.reviewedSources=next;row.reviewNote=request.note;audit('tasks',row.id,'reviewedDefinition',row.reviewedDefinition,definition(row));row.reviewedDefinition=definition(row);
@@ -112,6 +112,7 @@ function apply(current, request, actor) {
     if(!Array.isArray(b.tasks)||!Array.isArray(b.requirements)||b.tasks.length!==s.tasks.length||b.requirements.length!==s.requirements.length||new Set(b.tasks.map(t=>t.id)).size!==b.tasks.length||new Set(b.requirements.map(r=>r.id)).size!==b.requirements.length)fail('Backup record set differs.');
     for(const entity of ['columns','team']) {audit(entity,'workspace','definition',s[entity],b[entity]);s[entity]=clone(b[entity]);}
     for(const entity of ['tasks','requirements'])for(const row of b[entity]){
+      if(entity==='tasks'&&s.tasks.find(t=>t.id===row.id)?.superseded)continue;
       const old=s[entity].find(r=>r.id===row.id);if(!old)fail('Unknown backup record.');
       for(const f of entity==='tasks'?taskFields:requirementFields)set(entity,row.id,f,row[f]);
       {for(const c of s.columns)set(entity,row.id,'custom_'+c.id,row.custom?.[c.id]??'');for(const k of Object.keys(old.custom))if(!s.columns.some(c=>c.id===k))delete old.custom[k];}
@@ -123,4 +124,5 @@ function apply(current, request, actor) {
   if(Buffer.byteLength(JSON.stringify(s))>12*1024*1024)fail('Workspace history capacity reached. Contact your administrator; nothing was discarded.');
   return s;
 }
-module.exports={sourceState,seed,validate,apply,taskFields,requirementFields,statuses,decisions,categories};
+const workflow=require('./candidates.cjs');
+module.exports={sourceState,seed:()=>workflow.upgrade(seed()),upgrade:workflow.upgrade,validate,apply:(s,r,a)=>r.action?.startsWith('candidate')?workflow.apply(s,r,a,{validate}):apply(s,r,a),taskFields,requirementFields,statuses,decisions,categories};

@@ -1,5 +1,10 @@
 # Common controls — implementation and mapping decisions
 
+Current workflow update: [Candidate matching and approval](candidate-common-tasks.md)
+supersedes the initial static grouping and two-tab description below. The page now
+has three tabs; the former 50 groups are unapproved candidates. The historical
+implementation notes below explain their origin, not current approval status.
+
 Decision date: 2026-09-22. Page: `/admin/ccl/common`.
 Verified global administrators only. This is a staff CCL page, not a tenant page.
 
