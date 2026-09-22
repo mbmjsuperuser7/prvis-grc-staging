@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 
-export type ApprovedFramework = 'iso-27001' | 'gdpr' | 'common'
+export type ApprovedFramework = 'iso-27001' | 'gdpr' | 'soc2' | 'common'
 export type ApprovedDocument = { html: string; workbookName: string; sourceCommit: string }
 export type CatalogueIdentity = { sub: string; iss?: string; name?: string; preferred_username?: string }
 
@@ -26,7 +26,7 @@ export function catalogueResponse(document: ApprovedDocument, framework: Approve
   const identityKey = createHash('sha256').update(`${identity.iss || ''}|${identity.sub}`).digest('hex')
   const store = `prvis-ccl-preview:${framework}:${identityKey}`
   const html = document.html
-    .replace(/const STORE='prvis-(?:gdpr-)?task-workspace-v1'|const STORE='prvis-gdpr-workspace-v1'/, `const STORE=${JSON.stringify(store)}`)
+    .replace(/const STORE='prvis-(?:gdpr-)?task-workspace-v1'|const STORE='prvis-(?:gdpr|soc2)-workspace-v1'/, `const STORE=${JSON.stringify(store)}`)
     .replace('<strong>Local workspace</strong>', `<strong>${escapeHtml(identity.name || identity.preferred_username || 'PRVIS administrator')}</strong>`)
     .replace('Programme team assigned in tasks', 'Staff catalogue preview')
   return new Response(html, { headers: { ...privateHeaders, 'Content-Type': 'text/html; charset=utf-8' } })

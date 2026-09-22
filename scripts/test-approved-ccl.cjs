@@ -45,7 +45,7 @@ async function main() {
   }
   check(payloadLoads === 0, 'catalogue is loaded only after staff authorization');
   claims = { sub: 'staff-1', iss: 'test-issuer', name: '<img src=x onerror=alert(1)>', realm_access: { roles: ['global_admin'] } };
-  for (const framework of ['iso-27001', 'gdpr']) {
+  for (const framework of ['iso-27001', 'gdpr', 'soc2']) {
     const asset = JSON.parse(fs.readFileSync(path.join(root, `app/lib/ccl/approved/${framework}.json`)));
     const response = await serveApprovedCatalogue(request(''), framework), html = await response.text();
     check(response.status === 200, 'authorized document ' + framework);
@@ -64,7 +64,7 @@ async function main() {
     check(Buffer.from(await downloaded.arrayBuffer()).equals(fs.readFileSync(path.join(root, 'ccl', asset.workbookName))), 'download byte identity');
     const script = html.match(/<script>([\s\S]*)<\/script>/)[1]; new vm.Script(script); passed++;
     const catalogue = JSON.parse(script.match(/const CATALOGUE=([\s\S]*?);\s*const WORKBOOK=/)[1]);
-    check(catalogue.tasks.length === (framework === 'gdpr' ? 156 : 157), 'approved task count');
+    check(catalogue.tasks.length === (framework === 'soc2' ? 182 : framework === 'gdpr' ? 156 : 157), 'approved task count');
     if (framework === 'gdpr') {
       check(catalogue.tasks.every((t, i) => t.number === 'Task' + (i + 1)), 'GDPR local numbering');
       check(catalogue.tasks[0].primaryRefs[0] === '2' && catalogue.tasks[1].primaryRefs[0] === '3', 'GDPR split preserved');
@@ -94,7 +94,7 @@ async function main() {
   check(!commonHtml.includes('const CATALOGUE=') && commonHtml.includes('consolidation is pending'), 'common page does not imply reviewed cross-framework mappings');
   new vm.Script(commonHtml.match(/<script>([\s\S]*?)<\/script>/)[1]); passed++;
   check(commonHtml.includes('nav-toggle') && commonHtml.includes('const theme ='), 'common navigation and theme controls retained');
-  for (const framework of ['iso-27001', 'gdpr']) {
+  for (const framework of ['iso-27001', 'gdpr', 'soc2']) {
     const html = JSON.parse(fs.readFileSync(path.join(root, 'app/lib/ccl/approved', framework + '.json'))).html;
     check(html.indexOf('Common tasks and controls</a>') < html.indexOf('Product plan</a>'), 'library tree precedes product plan');
     check(!html.includes('Not connected in this catalogue release'), 'unwired navigation placeholders removed');

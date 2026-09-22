@@ -37,3 +37,19 @@ for framework, page, filename in [
 print(json.dumps(inventory, indent=2))
 
 runpy.run_path(str(Path(__file__).with_name("build-common-ccl.py")))
+
+# SOC 2 already uses the approved admin shell.
+soc2 = source / 'soc2.html'
+if soc2.exists():
+    html = soc2.read_text()
+    workbook = base64.b64decode(json.loads(re.search(r'const WORKBOOK=("[A-Za-z0-9+/=]+");', html)[1]))
+    filename = 'SOC2_Task_Catalogue_v1.xlsx'
+    (root / 'ccl' / filename).write_bytes(workbook)
+    (target / 'soc2.json').write_text(json.dumps(dict(html=html, workbookName=filename, sourceCommit='73751a123b24482169fbef2fc73ccd3bf64aa573'), ensure_ascii=False))
+    inventory['soc2'] = dict(sourcePage='soc2.html', sourceCommit='73751a123b24482169fbef2fc73ccd3bf64aa573', sourceHtmlSha256=hashlib.sha256(html.encode()).hexdigest(), workbookName=filename, workbookSha256=hashlib.sha256(workbook).hexdigest())
+    (target / 'manifest.json').write_text(json.dumps(inventory, indent=2)+'\n')
+    for name in ['iso-27001', 'gdpr', 'common']:
+        path = target / (name + '.json')
+        doc = json.loads(path.read_text())
+        doc['html'] = re.sub(r'<button disabled title="Scheduled after GDPR">(.*?)<span>SOC 2<small>Type I &amp; Type II · next</small></span></button>', r'<a href="/admin/ccl/soc2">\1<span>SOC 2<small>Type I &amp; Type II</small></span></a>', doc['html'], flags=re.S)
+        path.write_text(json.dumps(doc, ensure_ascii=False))

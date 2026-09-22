@@ -12,5 +12,12 @@
     "sourceHtmlSha256": "804ac6d81a7702444297fdbb8a1acaf34c73ca72f5f844199e1d8ebc019bc1e2",
     "workbookName": "GDPR_Task_Catalogue_v2.xlsx",
     "workbookSha256": "cd5a2738f1527e7f8e8f75e2437305d7b759ff3bab6699ce6459f6ec98032417"
+  },
+  "soc2": {
+    "sourcePage": "soc2.html",
+    "sourceCommit": "73751a123b24482169fbef2fc73ccd3bf64aa573",
+    "sourceHtmlSha256": "6c776ba7391b24b9e96ef1acd31f5a3b2ec9674c60aff8bb884b455791f5e5e1",
+    "workbookName": "SOC2_Task_Catalogue_v1.xlsx",
+    "workbookSha256": "47638df0ccb61e29213c165fbe9ed9a902af66ad9d254bbbcc2dfcdc6154d653"
   }
 }

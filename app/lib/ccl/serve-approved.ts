@@ -32,6 +32,8 @@ export async function serveApprovedCatalogue(request: NextRequest, framework: Ap
     ? (await import('./approved/common.json')).default
     : framework === 'iso-27001'
     ? (await import('./approved/iso-27001.json')).default
+    : framework === 'soc2'
+    ? (await import('./approved/soc2.json')).default
     : (await import('./approved/gdpr.json')).default
   return catalogueResponse(document, framework, claims, request.nextUrl.searchParams.get('download') === 'workbook')
 }
