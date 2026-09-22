@@ -59,3 +59,8 @@ if (target / 'soc2.json').exists():
     import subprocess
     subprocess.run(['node', str(root / 'scripts/build-soc2-editor.cjs')], check=True)
 
+
+# Apply the ISO editor after both approved framework shells are available.
+if (target / 'iso-27001.json').exists() and (target / 'soc2.json').exists():
+    import subprocess
+    subprocess.run(['node', str(root / 'scripts/build-iso27001-editor.cjs')], check=True)
