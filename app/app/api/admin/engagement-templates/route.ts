@@ -17,8 +17,9 @@ async function collection() {
  const col: any = await getSystemCollection('grc_engagement_templates')
  // Idempotent initial seed; never replace an edited or published master.
  for (const framework of Object.keys(seeds.frameworks)) {
-  const missing = await col.findOne({ _id: framework + '-scoping' })
-  if (!missing) for (const definition of seeds.definitions(framework)) {
+  const ids = seeds.ids.filter((id:string)=>id.startsWith(framework+'-'))
+  const existing = await Promise.all(ids.map((id:string)=>col.findOne({_id:id})))
+  if (existing.some((doc:any)=>!doc)) for (const definition of seeds.definitions(framework)) {
    const doc = model.create(definition, { subject: 'template-seed-v1', issuer: 'prvis', name: 'PRVIS template seed' })
    await col.updateOne({ _id: doc.id }, { $setOnInsert: doc }, { upsert: true })
   }
