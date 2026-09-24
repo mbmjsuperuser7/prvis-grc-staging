@@ -129,7 +129,7 @@ export default function Nav() {
             {label}
           </Link>
         ))}
-        {masterAccess && <><div className="nav-group">PRVIS Admin</div><a href="/admin/risk-management" className={`nav-item${path.startsWith('/admin/risk-management') ? ' active' : ''}`}><i className="ti ti-shield-check" />Risk Management templates</a></>}
+        {masterAccess && <><div className="nav-group">PRVIS Admin</div><a href="/admin" className={`nav-item${path === '/admin' ? ' active' : ''}`}><i className="ti ti-home" />Admin home</a><a href="/admin/risk-management" className={`nav-item${path.startsWith('/admin/risk-management') ? ' active' : ''}`}><i className="ti ti-shield-check" />Risk Management</a></>}
         <div className="nav-group">Settings</div>
         <Link href="/settings/risk-methodology"
           className={`nav-item${path.startsWith('/settings/risk') ? ' active' : ''}`}>

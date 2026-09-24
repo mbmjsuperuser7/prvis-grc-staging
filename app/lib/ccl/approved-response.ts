@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+const { applyShell } = require('@/lib/admin/shell.cjs')
 
 export type ApprovedFramework = 'iso-27001' | 'gdpr' | 'soc2' | 'common'
 export type ApprovedDocument = { html: string; workbookName: string; sourceCommit: string }
@@ -26,10 +27,11 @@ export function catalogueResponse(document: ApprovedDocument, framework: Approve
   const identityKey = createHash('sha256').update(`${identity.iss || ''}|${identity.sub}`).digest('hex')
   const store = `prvis-ccl-preview:${framework}:${identityKey}`
   let html = document.html
-    .replace('<a href="/admin/ccf/catalog"', '<a href="/admin/engagement-templates">Engagement templates</a><a href="/admin/risk-management">Risk Management templates</a><a href="/connectors">Connectors</a><a href="/admin/ccf/catalog"')
+    .replace('<a href="/admin/ccf/catalog"', '<a href="/admin/engagement-templates">Engagement templates</a><a href="/admin/risk-management">Risk Management</a><a href="/connectors">Connectors</a><a href="/admin/ccf/catalog"')
     .replace(/const STORE='prvis-(?:gdpr-)?task-workspace-v1'|const STORE='prvis-(?:gdpr|soc2)-workspace-v1'/, `const STORE=${JSON.stringify(store)}`)
     .replace('<strong>Local workspace</strong>', `<strong>${escapeHtml(identity.name || identity.preferred_username || 'PRVIS administrator')}</strong>`)
     .replace('Programme team assigned in tasks', 'Staff catalogue preview')
+  html = applyShell(html, 'ccl-' + framework)
   if (framework === 'soc2' || framework === 'iso-27001' || framework === 'gdpr' || framework === 'common') {
     const match = html.match(/const CATALOGUE=([\s\S]*?);\s*const WORKBOOK=/)
     if (!match) throw new Error('Catalogue metadata missing')
@@ -43,6 +45,7 @@ export function catalogueResponse(document: ApprovedDocument, framework: Approve
   }
   return new Response(html, { headers: { ...privateHeaders, 'Content-Type': 'text/html; charset=utf-8' } })
 }
+
 
 
 
