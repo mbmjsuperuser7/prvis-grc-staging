@@ -18,6 +18,7 @@ import {
   Search,
   ShieldCheck,
 } from "lucide-react";
+import AdminAccountFooter from "@/components/admin-account-footer";
 
 type Status = "built" | "partial" | "planned" | "blocked";
 type WorkItem = {
@@ -504,12 +505,16 @@ export default function ProductPlanPage() {
         <button className="admin-tenant">
           <span>PA</span>
           <div>
-            <strong>PRVIS Admin</strong>
-            <small>Product workspace</small>
+            <strong>PRVIS Administration</strong>
+            <small>GRC admin workspace</small>
           </div>
           <ChevronDown size={15} />
         </button>
         <nav>
+          <a className="plan-admin-home" href="/admin">
+            <span>←</span>
+            Admin home
+          </a>
           <p>DOCUMENT</p>
           {sections.map((section, index) => (
             <a
@@ -529,6 +534,7 @@ export default function ProductPlanPage() {
             <small>Not visible to customer tenants</small>
           </span>
         </div>
+        <AdminAccountFooter />
       </aside>
 
       <main className="plan-main">

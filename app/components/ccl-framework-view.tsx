@@ -8,6 +8,7 @@ import {
   ListChecks, ShieldCheck, ShieldQuestion, ArrowRight, TriangleAlert,
 } from "lucide-react";
 import { controlsNeedingSplit } from "@/lib/ccl/tasks";
+import AdminAccountFooter from "@/components/admin-account-footer";
 
 export type Nature = "Administrative" | "Technical" | "Hybrid";
 export type ControlMeta = { name: string; area: string; nature: Nature };
@@ -112,16 +113,18 @@ export default function CclFrameworkView(props: CclFrameworkViewProps) {
           <strong>PRVIS</strong>
         </a>
         <button className="tenant-switch">
-          <span>CCL</span>
+          <span>PA</span>
           <div>
-            <strong>Common Control Library</strong>
-            <small>Prvis admin -- staff only</small>
+            <strong>PRVIS Administration</strong>
+            <small>GRC admin workspace</small>
           </div>
         </button>
         <nav>
-          <p>Admin</p>
+          <p>Administration</p>
+          <a href="/admin">Admin home</a>
           <a href="/admin/ccf/catalog">Source catalogue</a>
-          <a href="/control-library">Control library</a>
+          <a href="/admin/ccl/common">Common tasks and controls</a>
+          <a href="/admin/risk-management">Risk Management</a>
           <a href="/admin/product-plan">Product plan</a>
           <p>
             <button type="button" className="ccl-fw-toggle" onClick={() => setFrameworksOpen((v) => !v)}>
@@ -141,6 +144,7 @@ export default function CclFrameworkView(props: CclFrameworkViewProps) {
             </a>
           ))}
         </nav>
+        <AdminAccountFooter />
       </aside>
 
       <main className="production-main">
