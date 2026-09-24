@@ -19,6 +19,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import AdminAccountFooter from "@/components/admin-account-footer";
+import WorkspaceSwitcher from "@/components/workspace-switcher";
 
 type Status = "built" | "partial" | "planned" | "blocked";
 type WorkItem = {
@@ -502,14 +503,7 @@ export default function ProductPlanPage() {
           </span>
           <strong>PRVIS</strong>
         </a>
-        <button className="admin-tenant">
-          <span>PA</span>
-          <div>
-            <strong>PRVIS Administration</strong>
-            <small>GRC admin workspace</small>
-          </div>
-          <ChevronDown size={15} />
-        </button>
+        <WorkspaceSwitcher name="PRVIS Administration" label="Internal administrative workspace" mode="internal-administrative" />
         <nav>
           <a className="plan-admin-home" href="/admin">
             <span>←</span>

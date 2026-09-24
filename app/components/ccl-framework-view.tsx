@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { controlsNeedingSplit } from "@/lib/ccl/tasks";
 import AdminAccountFooter from "@/components/admin-account-footer";
+import WorkspaceSwitcher from "@/components/workspace-switcher";
 
 export type Nature = "Administrative" | "Technical" | "Hybrid";
 export type ControlMeta = { name: string; area: string; nature: Nature };
@@ -112,13 +113,7 @@ export default function CclFrameworkView(props: CclFrameworkViewProps) {
           <span><ShieldCheck size={20} /></span>
           <strong>PRVIS</strong>
         </a>
-        <button className="tenant-switch">
-          <span>PA</span>
-          <div>
-            <strong>PRVIS Administration</strong>
-            <small>GRC admin workspace</small>
-          </div>
-        </button>
+        <WorkspaceSwitcher name="PRVIS Administration" label="Internal administrative workspace" mode="internal-administrative" />
         <nav>
           <p>Administration</p>
           <a href="/admin">Admin home</a>
