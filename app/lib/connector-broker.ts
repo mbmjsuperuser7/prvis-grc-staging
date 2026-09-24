@@ -10,7 +10,7 @@ export async function connectorProxy(req: NextRequest, path: string): Promise<Re
   if (req.method !== 'GET' && req.headers.get('origin') !== origin) {
     return Response.json({ error: 'Same-origin request required' }, { status: 403, headers })
   }
-  if (!/^\/(?:portal(?:\/[a-zA-Z0-9_/-]*)?|v1\/(?:catalog|audit|connections(?:\/[a-zA-Z0-9_-]+(?:\/(?:configure|disconnect|read|plans|collect|evidence(?:\/[a-zA-Z0-9_-]+)?))?)?|plans\/[a-zA-Z0-9_-]+\/execute))$/.test(path)) {
+  if (!/^\/(?:portal(?:\/[a-zA-Z0-9_/-]*)?|v1\/(?:catalog|audit|jobs\/[a-zA-Z0-9_-]+(?:\/cancel)?|connections(?:\/[a-zA-Z0-9_-]+(?:\/(?:configure|disconnect|read|plans|collect|jobs|evidence(?:\/[a-zA-Z0-9_-]+)?))?)?|plans\/[a-zA-Z0-9_-]+\/execute))$/.test(path)) {
     return Response.json({ error: 'Unknown connector operation' }, { status: 404, headers })
   }
   try {

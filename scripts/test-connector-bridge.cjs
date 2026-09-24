@@ -14,9 +14,11 @@ function request(path,options={}){const r=new Request('https://grc.prvis.com'+pa
   const result=await proxy(request('/connectors/new/github',{method:'POST',headers:{origin:env.CONNECTOR_PUBLIC_ORIGIN},body:'name=test'}),'/portal/new/github');
   assert.equal(result.status,status);if(status===303)assert.equal(result.headers.get('location'),location);
  }
- for(const suffix of ['collect','evidence','evidence/12345678-1234-1234-1234-123456789012']){
+ for(const suffix of ['collect','jobs','evidence','evidence/12345678-1234-1234-1234-123456789012']){
   const result=await connectorProxy(request('/api/connector-broker/connections/id/'+suffix),'/v1/connections/id/'+suffix);assert.equal(result.status,200);
  }
  assert.equal((await connectorProxy(request('/api/connector-broker/x'),'/v1/connections/id/evidence/id/credentials')).status,404);
+ for(const path of ['/v1/jobs/id','/v1/jobs/id/cancel'])assert.equal((await connectorProxy(request('/api/connector-broker/jobs/id'),path)).status,200);
+ assert.equal((await connectorProxy(request('/api/connector-broker/x'),'/v1/jobs/id/execute')).status,404);
  console.log('Connector proxy boundary checks passed');
 })().catch(e=>{console.error(e);process.exit(1)});
