@@ -8,5 +8,11 @@ function request(path,options={}){const r=new Request('https://grc.prvis.com'+pa
  assert.equal((await connectorProxy(request('/api/connector-broker/x'),'/v1/../../credentials')).status,404);
  const ok=await connectorProxy(request('/api/connector-broker/connections',{headers:{cookie:'prvis_session=sealed'}}),'/v1/connections');assert.equal(ok.status,200);assert.equal(calls[0].options.headers['x-connector-client-key'],'server-only-secret');assert.equal(calls[0].options.headers.cookie,'prvis_session=sealed');assert.equal(ok.headers.get('cache-control'),'private, no-store');assert(!(await ok.text()).includes('server-only-secret'));
  assert.equal((await connectorProxy(request('/api/connector-broker/connections',{method:'POST',headers:{origin:env.CONNECTOR_PUBLIC_ORIGIN},body:'x'.repeat(65537)}),'/v1/connections')).status,413);
+
+ for (const [location,status] of [['/connectors/connection/12345678-1234-1234-1234-123456789012',303],['https://evil.test/steal',503]]) {
+  const proxy=load('app/lib/connector-broker.ts',env,async(url,options)=>{assert.equal(options.redirect,'manual');return new Response(null,{status:303,headers:{Location:location}});}).connectorProxy;
+  const result=await proxy(request('/connectors/new/github',{method:'POST',headers:{origin:env.CONNECTOR_PUBLIC_ORIGIN},body:'name=test'}),'/portal/new/github');
+  assert.equal(result.status,status);if(status===303)assert.equal(result.headers.get('location'),location);
+ }
  console.log('Connector proxy boundary checks passed');
 })().catch(e=>{console.error(e);process.exit(1)});

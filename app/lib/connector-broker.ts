@@ -36,13 +36,18 @@ export async function connectorProxy(req: NextRequest, path: string): Promise<Re
     target.pathname = path
     target.search = req.nextUrl.search
     const upstream = await fetch(target, {
-      method: req.method, redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(90000),
+      method: req.method, redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(90000),
       headers: { 'x-connector-client-key': key, cookie: req.headers.get('cookie') || '',
         'user-agent': req.headers.get('user-agent') || 'PRVIS GRC',
         'content-type': req.headers.get('content-type') || 'application/json' },
       body,
     })
     const responseHeaders = new Headers(headers)
+    if (upstream.status === 303) {
+      const location = upstream.headers.get('location') || ''
+      if (!/^\/connectors\/connection\/[0-9a-f-]{36}$/.test(location)) throw new Error('Invalid connector redirect')
+      responseHeaders.set('Location', location)
+    } else if (upstream.status >= 300 && upstream.status < 400) throw new Error('Unexpected connector redirect')
     for (const name of ['content-type', 'content-security-policy', 'x-content-type-options', 'x-frame-options', 'referrer-policy']) {
       const value = upstream.headers.get(name)
       if (value) responseHeaders.set(name, value)
