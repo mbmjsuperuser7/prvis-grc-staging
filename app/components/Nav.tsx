@@ -19,16 +19,35 @@ const NAV_ITEMS = [
 
 export default function Nav() {
   const [session, setSession] = useState<any>(null)
+  const [checkingSession, setCheckingSession] = useState(true)
   const path = usePathname()
 
   useEffect(() => {
-    fetch('https://login.prvis.com/api/auth/session', { credentials: 'include' })
-      .then(r => r.json())
-      .then(d => { if (d?.user) setSession(d) })
-      .catch(() => {})
+    const returnTo = window.location.href
+    const login = new URL('/login', 'https://login.prvis.com')
+    login.searchParams.set('callbackUrl', returnTo)
+    fetch('/api/auth/session', { credentials: 'include', cache: 'no-store' })
+      .then(async response => {
+        if (response.status === 401 || response.status === 403) {
+          window.location.replace(login.toString())
+          return null
+        }
+        if (!response.ok) throw new Error('Session validation unavailable')
+        return response.json()
+      })
+      .then(data => {
+        if (!data) return
+        if (!data.user) {
+          window.location.replace(login.toString())
+          return
+        }
+        setSession(data)
+        setCheckingSession(false)
+      })
+      .catch(() => setCheckingSession(false))
   }, [])
 
-  if (!session) return null
+  if (checkingSession || !session) return null
   const user = session.user as any
   const roles: string[] = user?.realmRoles || user?.realm_access?.roles || session?.realm_access?.roles || user?.roles || []
   const masterAccess = roles.some(role => ['global_admin', 'prvis_admin', 'consultant'].includes(role))

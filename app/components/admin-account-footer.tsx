@@ -45,7 +45,7 @@ export default function AdminAccountFooter({ initialUser }: { initialUser?: Acco
 
   useEffect(() => {
     if (initialUser) return;
-    fetch("https://login.prvis.com/api/auth/session", { credentials: "include" })
+    fetch("/api/auth/session", { credentials: "include", cache: "no-store" })
       .then((response) => (response.ok ? response.json() : null))
       .then((session) => setUser(session?.user ?? {}))
       .catch(() => undefined);

@@ -118,7 +118,7 @@ export default function WorkspaceSwitcher({
   const filtered = workspaces.filter((item) => `${item.name} ${item.label}`.toLowerCase().includes(query.trim().toLowerCase()));
 
   useEffect(() => {
-    fetch("https://login.prvis.com/api/auth/session", { credentials: "include" })
+    fetch("/api/auth/session", { credentials: "include", cache: "no-store" })
       .then((response) => (response.ok ? response.json() : null))
       .then((session) => setUser(session?.user ?? undefined))
       .catch(() => undefined);
