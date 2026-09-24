@@ -4,6 +4,7 @@ import Link from "next/link";
 import {ArrowUpRight,Search,SlidersHorizontal} from "lucide-react";
 import type {SourceFamily,SourceRecord} from "@/lib/control-library/source-catalog";
 import "./styles.css";
+const {accountMenu,accountCss}=require("@/lib/admin/shell.cjs");
 
 export default function Catalog({families}:{families:SourceFamily[]}){
  const [familyKey,setFamilyKey]=useState(families[0].key);
@@ -17,8 +18,8 @@ export default function Catalog({families}:{families:SourceFamily[]}){
  const visible=filtered.slice(page*25,(page+1)*25);
  const selected:SourceRecord|undefined=family.records.find(x=>x.id===selectedId)??visible[0];
  function switchFamily(key:string){const next=families.find(x=>x.key===key)!;setFamilyKey(key);setSelectedId(next.records[0]?.id??"");setQuery("");setKind("All types");setPage(0)}
- return <div className="ccf-shell">
-  <aside className="ccf-side"><Link href="/" className="ccf-logo"><span className="ccf-logo-icon">⬡</span> PRVIS</Link><div className="ccf-tenant">Acme Cloud <small>Customer workspace · preview</small></div><div className="ccf-side-label">WORKSPACE</div><Link href="/" className="ccf-nav">Home</Link><Link href="/programme" className="ccf-nav">Programmes</Link><Link href="/control-library" className="ccf-nav">Controls & checks</Link><Link href="/risk-workspace" className="ccf-nav">Risk management</Link><div className="ccf-side-label">PRVIS ADMIN</div><a href="/admin" className="ccf-nav">Admin home</a><div className="ccf-nav active">Source catalogue</div><a href="/admin/risk-management" className="ccf-nav">Risk Management</a><Link href="/admin/product-plan" className="ccf-nav">Product plan</Link></aside>
+ return <div className="ccf-shell"><style>{accountCss}</style>
+  <aside className="ccf-side"><Link href="/" className="ccf-logo"><span className="ccf-logo-icon">⬡</span> PRVIS</Link><div className="ccf-tenant">Acme Cloud <small>Customer workspace · preview</small></div><div className="ccf-side-label">WORKSPACE</div><Link href="/" className="ccf-nav">Home</Link><Link href="/programme" className="ccf-nav">Programmes</Link><Link href="/control-library" className="ccf-nav">Controls & checks</Link><Link href="/risk-workspace" className="ccf-nav">Risk management</Link><div className="ccf-side-label">PRVIS ADMIN</div><a href="/admin" className="ccf-nav">Admin home</a><div className="ccf-nav active">Source catalogue</div><a href="/admin/risk-management" className="ccf-nav">Risk Management</a><Link href="/admin/product-plan" className="ccf-nav">Product plan</Link><div className="ccf-account-footer" dangerouslySetInnerHTML={{__html:accountMenu}} /></aside>
   <main className="ccf-main"><header className="ccf-top"><span>GRC / PRVIS Admin / Source catalogue</span><span className="ccf-top-right">Record set v1 · 13 Sep 2026</span></header><div className="ccf-content"><p className="ccf-eyebrow">COMMON CONTROL FOUNDATION</p><h1>Framework source catalogue</h1><p className="ccf-intro">Browse source references before deciding applicability, writing PRVIS controls or approving cross-framework mappings.</p>
   <div className="ccf-note"><strong>Three different things.</strong> {families.reduce((sum,x)=>sum+x.records.length,0).toLocaleString()} source references across {families.length} indexed frameworks ≠ PRVIS control outcomes ≠ completed customer tasks. Mapping suggestions from the older wireframe are not approved here.</div>
   <div className="ccf-note"><strong>Reviewed task catalogues:</strong> <a href="/admin/ccl/iso-27001">ISO27001</a> · <a href="/admin/ccl/gdpr">GDPR</a>. Each includes its current Excel workbook.</div>
