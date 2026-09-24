@@ -8,6 +8,7 @@ const NAV_ITEMS = [
   { href: '/questionnaire', label: 'Assessments', icon: 'ti-search'           },
   { href: '/templates',     label: 'Templates',   icon: 'ti-file-description' },
   { href: '/documents',     label: 'Documents',   icon: 'ti-files'            },
+  { href: '/risk-workspace', label: 'Risk management', icon: 'ti-shield-exclamation' },
   { href: '/settings/team', label: 'Team',        icon: 'ti-users'            },
   { href: '/compliance',           label: 'Compliance',  icon: 'ti-certificate'   },
   { href: '/compliance/connectors', label: 'Connectors',  icon: 'ti-plug'          },
@@ -104,6 +105,8 @@ export default function Nav() {
 
   if (!session) return null
   const user = session.user as any
+  const roles: string[] = user?.realm_access?.roles || session?.realm_access?.roles || user?.roles || []
+  const masterAccess = roles.some(role => ['global_admin', 'prvis_admin', 'consultant'].includes(role))
 
   return (
     <aside className="sidebar">
@@ -126,6 +129,7 @@ export default function Nav() {
             {label}
           </Link>
         ))}
+        {masterAccess && <><div className="nav-group">PRVIS Admin</div><a href="/admin/risk-management" className={`nav-item${path.startsWith('/admin/risk-management') ? ' active' : ''}`}><i className="ti ti-shield-check" />Risk Management templates</a></>}
         <div className="nav-group">Settings</div>
         <Link href="/settings/risk-methodology"
           className={`nav-item${path.startsWith('/settings/risk') ? ' active' : ''}`}>
@@ -138,3 +142,4 @@ export default function Nav() {
     </aside>
   )
 }
+
