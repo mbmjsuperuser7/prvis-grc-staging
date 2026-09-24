@@ -1,0 +1,20 @@
+name: Connector proxy checks
+on:
+  push:
+    branches: [main]
+    paths: ['app/lib/connector-broker.ts', 'scripts/test-connector-bridge.cjs', '.github/workflows/connector-proxy.yml']
+  pull_request:
+    paths: ['app/lib/connector-broker.ts', 'scripts/test-connector-bridge.cjs', '.github/workflows/connector-proxy.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --prefix /tmp/connector-test --no-audit --no-fund typescript@5.9.3
+      - run: mkdir -p app/node_modules && ln -s /tmp/connector-test/node_modules/typescript app/node_modules/typescript
+      - run: node scripts/test-connector-bridge.cjs
