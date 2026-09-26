@@ -17,12 +17,13 @@ const NAV_ITEMS = [
   { href: '/compliance/personnel',  label: 'Personnel',   icon: 'ti-users'         },
 ]
 
-export default function Nav() {
-  const [session, setSession] = useState<any>(null)
-  const [checkingSession, setCheckingSession] = useState(true)
+export default function Nav({ initialUser }: { initialUser?: any }) {
+  const [session, setSession] = useState<any>(initialUser ? { user: initialUser } : null)
+  const [checkingSession, setCheckingSession] = useState(!initialUser)
   const path = usePathname()
 
   useEffect(() => {
+    if (initialUser) return
     const returnTo = window.location.href
     const login = new URL('/login', 'https://login.prvis.com')
     login.searchParams.set('callbackUrl', returnTo)
@@ -45,7 +46,7 @@ export default function Nav() {
         setCheckingSession(false)
       })
       .catch(() => setCheckingSession(false))
-  }, [])
+  }, [initialUser])
 
   if (checkingSession || !session) return null
   const user = session.user as any

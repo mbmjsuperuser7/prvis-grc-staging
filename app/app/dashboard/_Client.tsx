@@ -37,7 +37,7 @@ export default function Dashboard({ claims }: { claims: any }) {
 
   return (
     <div className="layout">
-      <Nav />
+      <Nav initialUser={claims} />
       <div className="main-area">
         <div className="topbar">
           <span className="topbar-title">Dashboard</span>
