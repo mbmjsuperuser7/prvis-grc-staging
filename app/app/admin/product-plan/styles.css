@@ -936,3 +936,79 @@
 .plan-update { margin-top: 16px; padding: 13px 16px; border: 1px solid var(--line, #29333a); border-radius: 8px; background: var(--panel, #12191d); color: var(--text, #eef4f6); font-size: 12px; line-height: 1.55; }
 .plan-update strong { color: var(--cyan, #38bdf8); }
 .plan-update p { margin: 7px 0 0; max-width: 92ch; }
+
+/* SOC 2 reference alignment for centre and context rail only.
+   The established .plan-sidebar navigation is intentionally untouched. */
+.plan-app {
+  grid-template-columns: 232px minmax(760px, 1fr) 244px;
+}
+.plan-main,
+.plan-context {
+  --ap-bg: #090b0c;
+  --ap-panel: #0f1113;
+  --ap-panel2: #131a1e;
+  --ap-line: #1c2023;
+  --ap-line2: #2b3237;
+  --ap-text: #e5ebee;
+  --ap-muted: #89939e;
+  --ap-cyan: #22c4f5;
+  --ap-amber: #f4c542;
+  font-family: "Segoe UI", Inter, Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.55;
+  background: var(--ap-bg);
+  color: var(--ap-text);
+}
+.plan-topbar { height: 76px; padding: 0 36px; background: var(--ap-bg); backdrop-filter: none; }
+.plan-content { width: auto; max-width: 1480px; margin: 0 auto; padding: 24px 36px 72px; }
+.plan-heading p,
+.section-title p,
+.mission-card > div > p { font-size: 10px; letter-spacing: .14em; }
+.plan-heading h1 { margin: 6px 0; font-size: 24px; font-weight: 500; letter-spacing: -.02em; }
+.plan-heading > span { font-size: 12px; line-height: 1.55; }
+.plan-summary { margin-top: 20px; border-radius: 9px; box-shadow: none; }
+.plan-summary article { min-height: 78px; padding: 13px 16px; }
+.plan-summary strong { margin-top: 5px; font-size: 20px; font-weight: 600; }
+.plan-section { margin-top: 20px; padding: 18px; border-radius: 9px; box-shadow: none; }
+.tracker-section { padding: 0; }
+.tracker-section .section-title { padding: 16px 18px 13px; }
+.tracker-toolbar { padding: 9px 13px; }
+.tracker-head { font-size: 11px; }
+.tracker-row > span { font-size: 11px; line-height: 1.55; }
+.plan-context { background: var(--ap-bg); }
+.plan-context > header { padding: 20px 16px 16px; }
+.plan-context h2 { font-size: 17px; font-weight: 500; }
+
+html[data-theme="light"] .plan-main,
+html[data-theme="light"] .plan-context {
+  --ap-bg: #f7f9fa;
+  --ap-panel: #fff;
+  --ap-panel2: #f0f6f8;
+  --ap-line: #e0e5e9;
+  --ap-line2: #c7d1d7;
+  --ap-text: #18232c;
+  --ap-muted: #62717f;
+  --ap-cyan: #007fa7;
+  --ap-amber: #946a00;
+}
+html[data-theme="light"] .plan-main,
+html[data-theme="light"] .plan-topbar,
+html[data-theme="light"] .plan-context { background: var(--ap-bg); color: var(--ap-text); }
+html[data-theme="light"] .plan-section,
+html[data-theme="light"] .plan-summary,
+html[data-theme="light"] .mission-grid article,
+html[data-theme="light"] .sequence article,
+html[data-theme="light"] .architecture-flow article,
+html[data-theme="light"] .route-grid a { background: var(--ap-panel); }
+@media (max-width: 1400px) {
+  .plan-app { grid-template-columns: 232px minmax(700px, 1fr) 210px; }
+  .plan-content { padding-right: 28px; padding-left: 28px; }
+}
+@media (max-width: 1100px) {
+  .plan-app { grid-template-columns: 232px minmax(0, 1fr); }
+  .plan-context { display: none; }
+}
+@media (max-width: 750px) {
+  .plan-topbar { height: 64px; padding: 0 16px; }
+  .plan-content { padding: 22px 16px 48px; }
+}
