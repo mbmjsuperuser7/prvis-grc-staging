@@ -107,7 +107,7 @@ export default function CclFrameworkView(props: CclFrameworkViewProps) {
   const unmappedCount = requirements.filter((r) => r.controlIds.length === 0).length;
 
   return (
-    <div className="production-app ccl-standard">
+    <div className="production-app">
       <aside className="production-sidebar">
         <a className="production-brand" href="/admin/ccf/catalog">
           <span><ShieldCheck size={20} /></span>
