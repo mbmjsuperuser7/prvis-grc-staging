@@ -27,6 +27,8 @@ export async function GET(request: NextRequest) {
         title: claims.title || claims.job_title || claims.designation,
         orgId: session.orgId || claims.orgId || claims.org_id,
         activeOrgId: session.activeOrgId || claims.activeOrgId || session.orgId || claims.orgId || claims.org_id,
+        orgName: claims.orgName || claims.org_name || claims.organizationName || claims.organization_name || claims.tenantName || claims.tenant_name,
+        activeOrgName: claims.activeOrgName || claims.active_org_name,
         orgs: claims.organizations || [],
         realmRoles,
         staffRole,
