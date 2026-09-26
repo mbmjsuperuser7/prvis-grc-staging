@@ -54,17 +54,24 @@ export default function Nav({ initialUser }: { initialUser?: any }) {
     ...rawUser,
     orgId: rawUser?.orgId || rawUser?.org_id,
     activeOrgId: rawUser?.activeOrgId || rawUser?.orgId || rawUser?.org_id,
+    orgName: rawUser?.orgName || rawUser?.org_name || rawUser?.organizationName || rawUser?.organization_name || rawUser?.tenantName || rawUser?.tenant_name,
+    activeOrgName: rawUser?.activeOrgName || rawUser?.active_org_name,
     orgs: rawUser?.orgs || rawUser?.organizations || [],
     realmRoles: rawUser?.realmRoles || rawUser?.realm_access?.roles || rawUser?.roles || [],
   }
   const roles: string[] = user.realmRoles
   const masterAccess = roles.some(role => ['global_admin', 'site_admin', 'prvis_admin', 'grc_admin', 'grc_consultant', 'consultant'].includes(role))
+  const prvisStaff = Boolean(user?.staffRole) || masterAccess
   const activeOrgId = user?.activeOrgId || user?.orgId
-  const activeOrg = (user?.orgs || []).find((org: any) => (typeof org === 'string' ? org : org?.id || org?.orgId) === activeOrgId)
+  const activeOrg = (user?.orgs || []).find((org: any) => (typeof org === 'string' ? org : org?.id || org?.orgId || org?.org_id || org?.tenantId || org?.tenant_id) === activeOrgId)
+  const activeOrgName = typeof activeOrg === 'string'
+    ? activeOrg
+    : activeOrg?.name || activeOrg?.displayName || activeOrg?.display_name || activeOrg?.legalName || activeOrg?.legal_name || activeOrg?.alias
   const workspaceName = typeof activeOrg === 'string'
     ? activeOrg
-    : activeOrg?.name || activeOrg?.displayName || activeOrg?.legalName || activeOrg?.alias || 'Organisation'
-  const workspaceLabel = activeOrgId && user?.orgId && activeOrgId !== user.orgId ? 'Customer workspace' : 'Internal workspace'
+    : activeOrgName || user?.activeOrgName || user?.orgName || (prvisStaff ? 'PRVIS' : 'Workspace unavailable')
+  const customerWorkspace = Boolean(activeOrgId && user?.orgId && activeOrgId !== user.orgId)
+  const workspaceLabel = customerWorkspace ? 'Customer workspace' : 'Internal workspace'
 
   return (
     <aside className="sidebar">
@@ -78,7 +85,7 @@ export default function Nav({ initialUser }: { initialUser?: any }) {
         </div>
       </div>
 
-      <WorkspaceSwitcher name={workspaceName} label={workspaceLabel} mode={workspaceLabel === 'Customer workspace' ? 'customer' : 'internal'} />
+      <WorkspaceSwitcher name={workspaceName} label={workspaceLabel} mode={customerWorkspace ? 'customer' : 'internal'} />
 
       <nav className="nav">
         <div className="nav-group">Overview</div>
