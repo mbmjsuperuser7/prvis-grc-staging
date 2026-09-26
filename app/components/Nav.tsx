@@ -58,7 +58,7 @@ export default function Nav({ initialUser }: { initialUser?: any }) {
     realmRoles: rawUser?.realmRoles || rawUser?.realm_access?.roles || rawUser?.roles || [],
   }
   const roles: string[] = user.realmRoles
-  const masterAccess = roles.some(role => ['global_admin', 'prvis_admin', 'consultant'].includes(role))
+  const masterAccess = roles.some(role => ['global_admin', 'site_admin', 'prvis_admin', 'grc_admin', 'grc_consultant', 'consultant'].includes(role))
   const activeOrgId = user?.activeOrgId || user?.orgId
   const activeOrg = (user?.orgs || []).find((org: any) => (typeof org === 'string' ? org : org?.id || org?.orgId) === activeOrgId)
   const workspaceName = typeof activeOrg === 'string'

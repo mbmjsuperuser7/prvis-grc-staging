@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
 
   const session = getSessionFromReq(request) ?? {};
   const realmRoles = claims.realm_access?.roles ?? [];
-  const staffRole = ["global_admin", "site_admin", "prvis_admin", "grc_admin", "grc_consultant", "consultant"]
+  const staffRole = claims.staffRole || ["global_admin", "site_admin", "prvis_admin", "grc_admin", "grc_consultant", "consultant"]
     .find((role) => realmRoles.includes(role));
 
   return NextResponse.json(
@@ -24,8 +24,9 @@ export async function GET(request: NextRequest) {
         userId: claims.sub,
         email: claims.email,
         name: claims.name || claims.preferred_username || claims.email,
-        orgId: claims.orgId || claims.org_id,
-        activeOrgId: session.activeOrgId || claims.activeOrgId || claims.orgId || claims.org_id,
+        title: claims.title || claims.job_title || claims.designation,
+        orgId: session.orgId || claims.orgId || claims.org_id,
+        activeOrgId: session.activeOrgId || claims.activeOrgId || session.orgId || claims.orgId || claims.org_id,
         orgs: claims.organizations || [],
         realmRoles,
         staffRole,
