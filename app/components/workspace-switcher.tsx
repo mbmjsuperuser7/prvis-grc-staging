@@ -13,9 +13,14 @@ export type WorkspaceMode =
 type OrgClaim = {
   id?: string;
   orgId?: string;
+  org_id?: string;
+  tenantId?: string;
+  tenant_id?: string;
   name?: string;
   displayName?: string;
+  display_name?: string;
   legalName?: string;
+  legal_name?: string;
   alias?: string;
   role?: string;
   roles?: string[];
@@ -60,8 +65,8 @@ function hasAny(values: Set<string>, expected: Set<string>) {
 
 function normaliseOrg(value: OrgClaim | string) {
   if (typeof value === "string") return { id: value, name: value, roles: [] as string[], relationship: "" };
-  const id = value.id || value.orgId || value.alias || "";
-  const name = value.name || value.displayName || value.legalName || value.alias || id;
+  const id = value.id || value.orgId || value.org_id || value.tenantId || value.tenant_id || value.alias || "";
+  const name = value.name || value.displayName || value.display_name || value.legalName || value.legal_name || value.alias || id;
   const roles = [...(value.roles ?? []), ...(value.role ? [value.role] : [])];
   return { id, name, roles, relationship: value.relationship || "" };
 }
