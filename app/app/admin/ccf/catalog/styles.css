@@ -5,3 +5,31 @@
 .ccf-side{position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column}.ccf-side>a,.ccf-side>div{flex-shrink:0}.ccf-side>.admin-account-footer{margin-top:auto;position:sticky;bottom:0;background:var(--bg)}
 @media(max-width:700px){.ccf-side{display:none}}
 
+/* SOC 2 reference alignment for centre and context rail only.
+   .ccf-side and its navigation remain intentionally unchanged. */
+.ccf-shell{grid-template-columns:232px minmax(0,1fr) 244px}
+.ccf-main,.ccf-detail{--bg:#090b0c;--panel:#0f1113;--line:#1c2023;--muted:#89939e;--text:#e5ebee;--accent:#22c4f5;font-family:"Segoe UI",Inter,Arial,sans-serif;font-size:13px;line-height:1.55}
+.ccf-main,.ccf-detail{background:var(--bg);color:var(--text)}
+.ccf-content{max-width:1480px;padding:24px 36px 72px}
+.ccf-eyebrow{font-size:10px;letter-spacing:.14em}
+.ccf-content h1{margin:6px 0;font-size:24px;font-weight:500;letter-spacing:-.02em}
+.ccf-intro{margin-bottom:20px;font-size:12px;line-height:1.55}
+.ccf-note{margin-bottom:16px;padding:11px 13px;border-color:#28424a;border-radius:8px;background:#10252d;font-size:12px}
+.ccf-families{margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.ccf-families button{padding:8px 10px;border-radius:5px;font-size:11px}
+.ccf-register{border-radius:9px;box-shadow:none}
+.ccf-register-title{padding:16px 18px 14px}
+.ccf-register h2{font-size:14px}
+.ccf-filters{padding:10px 13px;gap:8px}
+.ccf-search,.ccf-select{padding:7px 9px;border-radius:6px;font-size:12px}
+.ccf-register th{padding:10px 13px;font-size:11px}
+.ccf-register td{padding:12px 13px;font-size:12px;line-height:1.55}
+.ccf-pagination{padding:10px 13px;font-size:11px}
+.ccf-pagination button{padding:5px 7px;border-radius:5px;font-size:10px}
+.ccf-detail{padding:0 16px;background:var(--bg)}
+.ccf-detail h2{font-size:17px;font-weight:500}
+.ccf-detail-section{padding:16px 0;font-size:12px}
+:root[data-theme=light] .ccf-main,:root[data-theme=light] .ccf-detail{--bg:#f7f9fa;--panel:#fff;--line:#e0e5e9;--muted:#62717f;--text:#18232c;--accent:#007fa7}
+@media(max-width:1400px){.ccf-shell{grid-template-columns:232px minmax(0,1fr) 210px}.ccf-content{padding-right:28px;padding-left:28px}}
+@media(max-width:1100px){.ccf-shell{grid-template-columns:232px minmax(0,1fr)}.ccf-detail{display:none}}
+@media(max-width:750px){.ccf-content{padding:22px 16px 48px}.ccf-top{height:64px;padding:0 16px}}
