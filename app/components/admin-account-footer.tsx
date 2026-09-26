@@ -9,10 +9,12 @@ export type AccountUser = {
   title?: string;
   staffRole?: string;
   realmRoles?: string[];
+  realm_access?: { roles?: string[] };
   roles?: string[];
   orgId?: string;
   activeOrgId?: string;
   orgs?: Array<{ id?: string; orgId?: string; role?: string; roles?: string[] }>;
+  organizations?: Array<{ id?: string; orgId?: string; role?: string; roles?: string[] }>;
 };
 
 function humanise(value: string) {
@@ -20,8 +22,9 @@ function humanise(value: string) {
 }
 
 function displayRole(user: AccountUser) {
-  const membership = user.orgs?.find((org) => (org.id || org.orgId) === (user.activeOrgId || user.orgId));
-  const roles = new Set([...(user.realmRoles ?? []), ...(user.roles ?? []), ...(membership?.roles ?? []), ...(membership?.role ? [membership.role] : []), ...(user.staffRole ? [user.staffRole] : [])]);
+  const organisations = user.orgs ?? user.organizations ?? [];
+  const membership = organisations.find((org) => (org.id || org.orgId) === (user.activeOrgId || user.orgId));
+  const roles = new Set([...(user.realmRoles ?? user.realm_access?.roles ?? []), ...(user.roles ?? []), ...(membership?.roles ?? []), ...(membership?.role ? [membership.role] : []), ...(user.staffRole ? [user.staffRole] : [])]);
   const priority = [
     ["global_admin", "Global Administrator"],
     ["site_admin", "Global Administrator"],
@@ -55,8 +58,15 @@ export default function AdminAccountFooter({ initialUser }: { initialUser?: Acco
     const close = (event: MouseEvent) => {
       if (root.current && !root.current.contains(event.target as Node)) setOpen(false);
     };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
     document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", escape);
+    };
   }, []);
 
   const initials =
