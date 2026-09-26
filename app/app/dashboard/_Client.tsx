@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import Nav from '@/components/Nav'
 import Link from 'next/link'
+import './dashboard-standard.css'
 
 export default function Dashboard({ claims }: { claims: any }) {
   const [questionnaires, setQuestionnaires] = useState<any[]>([])
@@ -36,7 +37,7 @@ export default function Dashboard({ claims }: { claims: any }) {
   ]
 
   return (
-    <div className="layout">
+    <div className="layout dashboard-standard">
       <Nav initialUser={claims} />
       <div className="main-area">
         <div className="topbar">
