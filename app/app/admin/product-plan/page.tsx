@@ -509,6 +509,10 @@ export default function ProductPlanPage() {
             <span>←</span>
             Admin home
           </a>
+          <a className="plan-admin-home" href="/admin/site-map">
+            <span>⌘</span>
+            Site map
+          </a>
           <p>DOCUMENT</p>
           {sections.map((section, index) => (
             <a
