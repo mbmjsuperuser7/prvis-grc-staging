@@ -120,6 +120,7 @@ export default function CclFrameworkView(props: CclFrameworkViewProps) {
           <a href="/admin/ccf/catalog">Source catalogue</a>
           <a href="/admin/ccl/common">Common tasks and controls</a>
           <a href="/admin/risk-management">Risk Management</a>
+          <a href="/admin/site-map">Site map</a>
           <a href="/admin/product-plan">Product plan</a>
           <p>
             <button type="button" className="ccl-fw-toggle" onClick={() => setFrameworksOpen((v) => !v)}>
