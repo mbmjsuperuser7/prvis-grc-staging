@@ -89,3 +89,25 @@ Consequences visible in code:
 - The owner set the requirement that Horizon is SaaS and that every instance and connected product must handle one or many tenants using the same reference design as GRC, independent of whether a deployment serves one tenant.
 - In reviewing that reference design, the identifiers above were traced through identity, Keycloak, Grant and GRC. The owner's ruling: the IDs are derived and definitive, never guessed; where Horizon deviates, Horizon is fixed; where GRC deviates, it is recorded here.
 - Horizon's own corrections (deriving the IDs with the same algorithm and test vectors, keying tenants by them, showing the workspace name) are tracked in the Horizon repository on branch `deploy/host2-now-20261013`.
+
+---
+
+## 2026-10-13 (increment 2) — Correction: Grant is the onboarding registry; display name is PRVIS-controlled
+
+**Decided by the owner after section 4 above was written.** This increment supersedes G1, G2 and G4 where they conflict.
+
+1. **Registry = Grant, not identity.** All customer onboarding information lives in Grant (grant.prvis.com, internal). PRVIS staff onboard an organization there: full legal name (source of the derived `orgId`/`tenantId`), display name, data region, identity organization link, contacts. Grant now keeps **one organization record per `orgId`** (`grant_orgs`), and every module grant references it; a later grant with different organization details is refused.
+2. **Display name is PRVIS-staff-controlled** (model of contracted security platforms such as Zscaler; not customer self-service). Customers cannot edit it; changes are a staff action in Grant with a mandatory, audited reason. The existing Grant `company` field is the display name, now labelled "Display name (shown in workspaces)" and defaulting to the legal name.
+3. **How products get it:** Grant attaches `organization {display_name, region}` to entitlement decisions. Products cache it and render from the cache, so a Grant outage never blanks navigation. GRC should read it the same way (from Grant, through its existing entitlement integration) instead of from identity org records or claim fallbacks.
+4. **Identity org link:** Grant stores the Keycloak organization (`kcOrgId`), selected from existing identity orgs and unique per Grant org, so a session's organization maps to exactly one `orgId`/`tenantId`.
+
+**Revised items**
+
+| # | Component | Change |
+| --- | --- | --- |
+| G1' | Grant (host1) | Done on branch `grant/org-record-20261013` (prvis repo, commit 55abd15): `grant_orgs`, form fields, staff `update_org`, decision `organization`, migration script (dry run first). Not deployed. |
+| G2' | identity admin `admin/orgs` | No longer the registry. Keeps creating Keycloak organizations and users only; must not carry a separate customer name that competes with Grant. |
+| G10 | GRC headers and switcher | Show Grant's display name for the active org; no customer editor. |
+| G11 | identity `admin/orgs` route | Obtains its Keycloak admin token with a password grant on `admin-cli`, username defaulting to `admin`. Replace with a dedicated service account limited to organization and user management. |
+
+**Values for the first organization:** legal name `prvispvtltd` → `orgId 5072943963`, `tenantId 9949417952`; display name "Prvis Pvt Ltd". Grant's existing records for this organization must carry exactly this legal name (case-insensitive), or the IDs will not match.
