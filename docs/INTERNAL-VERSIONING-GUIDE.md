@@ -55,18 +55,7 @@ reports to Horizon, so pre-patch and post-patch installations can always be told
 | Horizon | control (Headscale open source); relay; identity (Keycloak); PRVIS Horizon code |
 | Other PRVIS products | list their trains here before their first customer release |
 
-## Increment 2026-11-08 — upstream updates are applied as upgrades, not ground-up rebuilds
+## Increment 2026-11-08 (2)
 
-1. An upstream update (security patch, regular update or feature release of a component train) never
-   triggers a ground-up rebuild by itself. The build takes the last released build state and updates
-   only the affected packages and their dependencies.
-2. Then the full test suite runs on the result: everything is tested, not only the updated component.
-3. If everything passes, the result is the new PRVIS release (new release identifier, release notes per
-   this guide).
-4. If an interoperability problem shows up, only the affected component and the components related to
-   it are rebuilt, patched or repaired, and the full test suite runs again.
-5. A ground-up rebuild is the exception, used only when the base itself changes (for example a new OS
-   release such as Ubuntu 26.04 LTS) or when the last build state cannot be trusted. The reason is
-   recorded in the internal release note.
-6. Customer-facing result is unchanged: every update a customer receives is a new, versioned and dated
-   artefact with release notes. The upgrade rule governs how PRVIS produces it, not what the customer gets.
+The rule on applying upstream updates as upgrades was moved to UPSTREAM-UPDATE-CHANGE-MANAGEMENT.md
+(same folder); it governs change management, not versioning.
