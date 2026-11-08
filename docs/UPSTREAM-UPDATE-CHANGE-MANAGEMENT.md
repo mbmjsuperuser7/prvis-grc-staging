@@ -38,3 +38,14 @@ identity, libraries, and PRVIS's own code) from the moment it is known until it 
    not by rebuilding.
 3. The customer always receives a new, versioned and dated artefact with release notes; this note governs
    how PRVIS produces it, not what the customer gets.
+
+## Increment 2026-11-08 (2) — presence decides, not use
+
+Replaces the triage rule in section 2 point 2 and in INTERNAL-VERSIONING-GUIDE.md section 2 where they make the
+response depend on whether the product uses the vulnerable part.
+
+1. If a vulnerable package, driver, file or library is present in a shipped artefact, it is updated in a PRVIS
+   security patch release, whether or not the product uses it. Whether it is used only goes into the release
+   note as information; it never delays or skips the update.
+2. Every upgrade also applies all pending security updates of the operating system packages present in the
+   artefact, not only the component that triggered the change.
