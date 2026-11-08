@@ -58,3 +58,22 @@ response depend on whether the product uses the vulnerable part.
 4. A failed test sends the change back to dev; prod is never used to try things out.
 5. Releases (PRVIS release identifier, release notes) are cut from prod only.
 Documents (standards, guides, release notes) are not code changes and are committed directly to prod.
+
+## Increment 2026-11-08 (4) — component categories for software maintenance
+
+Every component of a shipped artefact is in exactly one category, decided from the SBOM of the built artefact:
+
+| Category | Definition |
+|---|---|
+| OS | the operating system: base system, kernel, boot; its own train (patches, security updates, feature updates, bug fixes) |
+| Major | software that adds a feature to the product |
+| Minor | software a major component needs to work |
+| Dependency | software the major and minor components need to work |
+| Miscellaneous | anything else; reviewed regularly and either justified or removed |
+
+1. The category decides how a component is maintained: each category has its own script for deploying, updating
+   and removing its components, and only that script touches them.
+2. Functional needs the package manager does not declare (for example 'Recommends' that a feature cannot work
+   without) are recorded in the product's feature map, so the classification is complete.
+3. The category never decides the security response. A component with a high or critical vulnerability is updated
+   in a PRVIS security patch release without undue delay, whatever its category (section 2 and increment (2)).
