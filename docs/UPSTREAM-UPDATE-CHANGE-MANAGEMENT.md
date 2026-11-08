@@ -136,3 +136,13 @@ Source statements, verbatim (Vikas Sinha, 2026-11-08):
 > do you need this in future, for next build, etc.? If yes, then you're talking about two things - 1) final build that goes to customer - remove these items, AND 2)the build edition, not GA, but INTERNAL only, where these tools live, for future development, bug fixes, etc.
 
 > ok, good. in this case, your build version can be used for testing. once testing is succesful, remove the build tools and perform a final test. then move it to staging for functional test, integration test, before it goes into production.
+
+## Increment 2026-11-08 (7) — where the stages run
+
+Build, stage 1 (build test), stage 2 (final test) and stage 3 (staging) run on PRVIS's own Proxmox infrastructure;
+staging has its own instances of the PRVIS products it integrates with. Production runs on Hetzner. Nothing is tried
+out on Hetzner.
+
+Source statement, verbatim (Vikas Sinha, 2026-11-08):
+
+> till staging everything is on proxmox. prod is on hetzner
