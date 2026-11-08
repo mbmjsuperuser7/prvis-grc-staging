@@ -59,3 +59,15 @@ reports to Horizon, so pre-patch and post-patch installations can always be told
 
 The rule on applying upstream updates as upgrades was moved to UPSTREAM-UPDATE-CHANGE-MANAGEMENT.md
 (same folder); it governs change management, not versioning.
+
+## Increment 2026-11-08 (3) — source statements, verbatim
+
+This guide comes from these statements by Vikas Sinha on 2026-11-08, quoted exactly as written. Where a summary above
+and a statement below differ, the statement decides.
+
+> if not versioned today, at least date it and add a release note that this release, has security patches till when, regular updates till when, feature release till when (DO YOU EVEN FUCKING KNOW WHAT IS NEEDED FOR A PRODUCT RELEASE, AND IF NOT FUCKING RESEARCH AND DOCUMENT FOR YOUR REFERENCE THAN LOOKING UP MY ASSHOLE FOR THESE THINGS. THESE ARE NOT FUCKING NEW THINGS. THEY'RE THERE SINCE AGES)
+
+> Good for internal documentation and Internal/confidentail release notes. For public release notes, all these are supposed to be Independent Feature trains (detection, connectivity, OS, etc.). Their security patches become OUR security patches, their regular updates and feature release feed into OUR feature releases.  Yes?
+> Docment this as Internal versioning guide for ALL prvis products and put a copy of this in ALL repo that starts with /prvis-***
+
+> Ok, record my verbatim as well, as your summarization has the tendency to loose the context and the reasoning and making it all shit for reference.

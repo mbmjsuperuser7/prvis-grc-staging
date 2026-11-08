@@ -77,3 +77,45 @@ Every component of a shipped artefact is in exactly one category, decided from t
    without) are recorded in the product's feature map, so the classification is complete.
 3. The category never decides the security response. A component with a high or critical vulnerability is updated
    in a PRVIS security patch release without undue delay, whatever its category (section 2 and increment (2)).
+
+## Increment 2026-11-08 (5) — source statements, verbatim
+
+The rules in this note come from these statements by Vikas Sinha on 2026-11-08, quoted exactly as written. They are kept
+here because a summary loses context and reasoning; where a summary above and a statement below differ, the statement
+decides.
+
+> learn to upgrade rather than fucking rebuild. this way you will keep fucking building till I die 50 years later
+
+> you are fucking idiot. FOR YOUR BUILD IT SHOULD BE AN UPGRADE. FOR PRVIS CUSTOMERS IT MUST BE A NEW, VERSIONED ISO ELSE HOW THE FUCK WILL THEY TELL WHICH ONE IS PRE-PATCH AND WHICH ONE IS POST-PATCH? ALSO ADD A RELEASE FUCKING NOTE
+
+> now that you have the documentation, ALSO note that UPSTREAM UPDATES MUST NOT ALWAYS TRIGGER A GROUND-UP REBUILD, BUT INSTEAD UPDATE THE RELEVANT PACKAGES AND DEPENDENCIES. THEN TEST EVERYTHING IF IT WORKS, OR IF AN INTEROP ISSUE IS SEEN, ONLY THAT COMPONENT AND RELEVANT/RELATED COMPONENT IS REBUILT/PATCHES/REPAIRED.
+
+> THIS IS NOT A VERSIONING NOTE, THIS IS A PRVIS PRODUCT UPSTREAM UPDATE/CHG MGMT NOTE.
+
+> I don't care if Oziroh uses or not, if the package, the drivers, the sw files, teh libraries exist, Up-fucking-date them.
+
+> follow the path. all upgrade/change goes into dev, then gets tested, and if all works, it gets merged into prod
+
+> WHY A FUCKING DOCUMENT IS A PR?
+
+> I guess you're fucking up many things at once. The OS needs to be seperate, coming from the tempalte. Once you harden, create a fucking oziroh hardened template that you can use everytime.
+> then you're left with what needs to be ON the OS. You have root in sbx, Install the sw-packages on top of it. save it in the backup drive. The SW-build lives there. The hardened OS lives as template. I am sure you're not hardening OS params or changing it at each turn, or even in 50 turns. maybe 1 or 2 changes in 100 turns? if so, template is right place. If NOt, then you need BOTh to be on the backup. then increase your backup drive size to 10GB.
+
+> WHY are you mixing all of it in test? Is this HOW the prod will run?
+
+> at the end of your tests, I will need 1 final appliance. OS components seperate, zeek components seperate, other dependencies and app seperate, your script should work like that. OS, major sw, minior sw, dependencies, and then config changes-- > these are the categories you should have diff scripts to address.
+
+> TS should be a major sw, why is it a minor sw?
+
+> bro, your sbom is shit. Create a fucking sbom first.
+> ALL sw, that add a feature to the product is major sw.
+> ALL sw, that are needed by the major sw to work, are minor sw.
+> ALL sw, that are needed for the major and minor sw to work, are fucking dependencies.
+> OS, it's patches, its security updates, feature updates, bug fixes, are it's own train.
+> anything miscleneous, MUST also be in a seperate script for regular review and update.
+
+> ok, I agree. I want to stress that this is for your script, deploy, update, remove - ALL SW maintenance and mgmt tasks.
+>
+> this doesn't mean a dependency with High/critical vul is considered misc.
+
+> Ok, record my verbatim as well, as your summarization has the tendency to loose the context and the reasoning and making it all shit for reference.
