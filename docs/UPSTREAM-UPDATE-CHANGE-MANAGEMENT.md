@@ -49,3 +49,12 @@ response depend on whether the product uses the vulnerable part.
    note as information; it never delays or skips the update.
 2. Every upgrade also applies all pending security updates of the operating system packages present in the
    artefact, not only the component that triggered the change.
+
+## Increment 2026-11-08 (3) — dev, test, then prod
+
+1. Every upgrade and change goes into the dev branch first (`dev`), never directly into prod (`main`).
+2. The full test suite runs on what dev produces (for an image: the artefact built or upgraded from dev).
+3. Only when everything passes is dev merged into prod. The merge records the test report it is based on.
+4. A failed test sends the change back to dev; prod is never used to try things out.
+5. Releases (PRVIS release identifier, release notes) are cut from prod only.
+Documents (standards, guides, release notes) are not code changes and are committed directly to prod.
