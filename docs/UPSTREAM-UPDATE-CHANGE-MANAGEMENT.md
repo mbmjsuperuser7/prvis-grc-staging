@@ -119,3 +119,20 @@ decides.
 > this doesn't mean a dependency with High/critical vul is considered misc.
 
 > Ok, record my verbatim as well, as your summarization has the tendency to loose the context and the reasoning and making it all shit for reference.
+
+## Increment 2026-11-08 (6) — editions and stages before production
+
+1. Internal build edition: the product with all its build tools (compilers, packaging and signing tools, package
+   managers). It is the basis for every upgrade, rebuild, bug fix and investigation. INTERNAL only, never shipped.
+2. Stage 1, build test: the full test suite runs on the build edition.
+3. Stage 2, final test: when stage 1 passes, the build tools and everything miscellaneous are removed (GA edition),
+   and the full test suite runs again on exactly that artefact.
+4. Stage 3, staging: the GA edition goes to staging for functional and integration tests (with the other PRVIS
+   products it works with) before it goes into production.
+5. Stage 4, production: only an artefact that passed stages 1 to 3 is released and deployed.
+
+Source statements, verbatim (Vikas Sinha, 2026-11-08):
+
+> do you need this in future, for next build, etc.? If yes, then you're talking about two things - 1) final build that goes to customer - remove these items, AND 2)the build edition, not GA, but INTERNAL only, where these tools live, for future development, bug fixes, etc.
+
+> ok, good. in this case, your build version can be used for testing. once testing is succesful, remove the build tools and perform a final test. then move it to staging for functional test, integration test, before it goes into production.
