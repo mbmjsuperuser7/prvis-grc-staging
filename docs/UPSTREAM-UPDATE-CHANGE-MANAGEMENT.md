@@ -146,3 +146,17 @@ out on Hetzner.
 Source statement, verbatim (Vikas Sinha, 2026-11-08):
 
 > till staging everything is on proxmox. prod is on hetzner
+
+## Increment 2026-11-08 (7) — environments; pre-market shortest path
+
+1. Up to and including staging, everything runs on Proxmox. Production runs on Hetzner.
+2. Purpose of the stages: build and test must never impact production.
+3. As of 2026-11-08 the solution is pre-market: there is no production and no customer. Until the first customer,
+   the shortest path to deployment that still follows these practices is taken; each shortcut is recorded with the
+   condition under which it ends (at the latest: the first customer).
+
+Source statements, verbatim (Vikas Sinha, 2026-11-08):
+
+> till staging everything is on proxmox. prod is on hetzner
+
+> for current one, use the best practices, but find the shortest path to deployment while using best practices. ALL THIS, IS TO ENSRUE TAHT BUILD AND TEST DOES NOT IMPACT PRODUCTION. THERE IS NO PRODUCTION CURRENTLY as the tool/solution is PRE_MARKET. NO CUSTOMER ON IT.
