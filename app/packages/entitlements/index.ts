@@ -22,9 +22,15 @@ export interface Entitlement {
 }
 
 // ── Check if org has a feature ─────────────────────────────────────────────
-export async function hasFeature(orgId: string, product: string, feature: string): Promise<boolean> {
+// 2026-12-15 (Vikas: "that's NOT ok"): fail CLOSED. Before, any error reading the licence store answered "entitled"
+// (comment: bootstrapping), so a database fault handed out licences. Now an error answers "not entitled" and is logged.
+// The licence must be active, inside its validity, and its quantity not used up. `entitlements` lets a test pass a
+// stand-in for the collection.
+export async function hasFeature(orgId: string, product: string, feature: string,
+  entitlements: () => Promise<any> = () => getIdentityCollection('entitlements')): Promise<boolean> {
+  if (!orgId || !product || !feature) return false
   try {
-    const col = await getIdentityCollection('entitlements')
+    const col = await entitlements()
     const ent = await col.findOne({
       orgId,
       product,
@@ -37,36 +43,41 @@ export async function hasFeature(orgId: string, product: string, feature: string
     })
     if (!ent) return false
     // Check quantity
-    if (ent.quantity !== null && ent.used >= ent.quantity) return false
+    if (ent.quantity !== null && ent.quantity !== undefined && !(Number(ent.used) < Number(ent.quantity))) return false
     return true
-  } catch {
-    // If entitlements collection doesn't exist yet, allow all (bootstrapping)
-    return true
+  } catch (e) {
+    console.error('entitlement check failed, answered not entitled:', String(e).slice(0, 160))
+    return false
   }
 }
 
 // ── Remaining usage ────────────────────────────────────────────────────────
-export async function remainingQuantity(orgId: string, product: string, feature: string): Promise<number | null> {
+// 2026-12-15: an error answers 0 (none left), never null (= unlimited).
+export async function remainingQuantity(orgId: string, product: string, feature: string,
+  entitlements: () => Promise<any> = () => getIdentityCollection('entitlements')): Promise<number | null> {
   try {
-    const col = await getIdentityCollection('entitlements')
+    const col = await entitlements()
     const ent = await col.findOne({ orgId, product, feature, active: true })
     if (!ent) return 0
     if (ent.quantity === null) return null // unlimited
     return Math.max(0, ent.quantity - ent.used)
-  } catch {
-    return null
+  } catch (e) {
+    console.error('entitlement quantity read failed, answered 0:', String(e).slice(0, 160))
+    return 0
   }
 }
 
 // ── Increment usage count ──────────────────────────────────────────────────
-export async function consumeEntitlement(orgId: string, product: string, feature: string): Promise<void> {
-  try {
-    const col = await getIdentityCollection('entitlements')
-    await col.updateOne(
-      { orgId, product, feature, active: true },
-      { $inc: { used: 1 } }
-    )
-  } catch { /* silent */ }
+// 2026-12-15: counts only while quantity is left (atomic), and an error is thrown, not swallowed: a use that was not
+// counted would be a free use. Returns false when nothing is left.
+export async function consumeEntitlement(orgId: string, product: string, feature: string,
+  entitlements: () => Promise<any> = () => getIdentityCollection('entitlements')): Promise<boolean> {
+  const col = await entitlements()
+  const r = await col.updateOne(
+    { orgId, product, feature, active: true, $or: [{ quantity: null }, { $expr: { $lt: ['$used', '$quantity'] } }] },
+    { $inc: { used: 1 } }
+  )
+  return r.modifiedCount === 1
 }
 
 // ── List all entitlements for an org ───────────────────────────────────────
@@ -74,7 +85,8 @@ export async function listEntitlements(orgId: string): Promise<Entitlement[]> {
   try {
     const col = await getIdentityCollection('entitlements')
     return col.find({ orgId }).sort({ createdAt: -1 }).toArray() as Promise<Entitlement[]>
-  } catch {
+  } catch (e) {
+    console.error('entitlement list failed:', String(e).slice(0, 160))
     return []
   }
 }
